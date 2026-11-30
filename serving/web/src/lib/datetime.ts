@@ -43,6 +43,10 @@ export function formatWibDay(date: Date | number): string {
   return dayMonthFormatter.format(date)
 }
 
+export function formatWibDate(date: Date | number): string {
+  return dateFormatter.format(date)
+}
+
 export function formatWibDateTime(date: Date | number): string {
   return `${dateFormatter.format(date)}, ${formatWibClock(date)} WIB`
 }
