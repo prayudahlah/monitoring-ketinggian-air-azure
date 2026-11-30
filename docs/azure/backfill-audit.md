@@ -186,7 +186,50 @@ diperbaiki sebelum backfill penuh.
 Jika salah satu kategori "tahan" muncul, backfill 10 tahun tidak dilanjutkan
 tanpa perbaikan.
 
-## 10. Lampiran query read-only
+## 10. Hasil pilot 6 bulan
+
+Pilot dijalankan dengan prefix `v2` dan window 2026-06-01..2026-11-30.
+
+| Item | Nilai |
+|---|---|
+| Run | `2392673d-d11f-4cc2-ae1e-2d620ff7f916` |
+| Pipeline | `pl_pilot_v2` |
+| Durasi | 17 menit |
+| Gold rows | 13.176 |
+| Gold trainable | 12.596 |
+| Dataset version | `g1-7be2373b` |
+| Bronze | 4.417 file, 58,1 MB |
+| Silver | 224 file, 2,3 MB |
+| Gold | 2.225 file, 23,5 MB |
+| Biaya run sukses | sekitar $0,54 |
+| Biaya termasuk dua percobaan gagal | sekitar $0,98 |
+
+Perbandingan dengan model audit: estimasi 18,3 menit, aktual 17 menit. Selisih
+di bawah 10 persen, jadi model startup plus per hari dapat diterima.
+
+Dua percobaan gagal: yang pertama karena `end_date` Open-Meteo 2026-12-01 di
+luar rentang yang diizinkan, yang kedua karena perubahan parameter pipeline
+belum tersebar. Keduanya tidak menulis ke v1.
+
+### Integritas v1
+
+| Layer | Sebelum | Sesudah |
+|---|---|---|
+| Gold `features` Delta version | 4 | 4 |
+| Gold `station_hourly` Delta version | 4 | 4 |
+| Bronze file v1 | 3.091 | 3.091 data, plus satu entri direktori `v2` |
+| Silver file v1 | 549 | 549 data, plus satu entri direktori `v2` |
+| Gold file v1 | 2.146 | 2.146 data, plus satu entri direktori `v2` |
+
+Tidak ada data v1 yang berubah. Entri tambahan hanya marker direktori `v2`.
+
+### Ekstrapolasi
+
+Dengan model yang sama, 10 tahun memerlukan sekitar 5,6 jam dan biaya
+$10-11 sebelum overhead. Rentang audit $13-19 tetap dipakai sebagai batas
+konservatif.
+
+## Lampiran query read-only
 
 ```bash
 # Ketersediaan USGS
