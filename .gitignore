@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 *.whl
+node_modules/
+*.tsbuildinfo
 dist/
 build/
 .azure/
