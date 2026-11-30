@@ -1,7 +1,7 @@
 // Container Apps Consumption environment for API and dashboard.
 // The express/consumption environment does not support system-assigned
-// identity for ACR pull, so a user-assigned identity is used for AcrPull.
-// The system-assigned identity still handles storage, Key Vault and Azure ML.
+// identity for ACR pull, so both apps use the user-assigned identity for
+// AcrPull, storage, Key Vault and Azure ML.
 param name string
 param location string
 param apiName string
@@ -78,7 +78,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
   location: location
   tags: tags
   identity: {
-    type: 'SystemAssigned, UserAssigned'
+    type: 'UserAssigned'
     userAssignedIdentities: {
       '${acrIdentity.id}': {}
     }
@@ -113,6 +113,10 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'ENVIRONMENT'
               value: 'azure-v0'
+            }
+            {
+              name: 'AZURE_CLIENT_ID'
+              value: acrIdentity.properties.clientId
             }
             {
               name: 'AZURE_STORAGE_ACCOUNT'
@@ -150,7 +154,7 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = {
   location: location
   tags: tags
   identity: {
-    type: 'SystemAssigned, UserAssigned'
+    type: 'UserAssigned'
     userAssignedIdentities: {
       '${acrIdentity.id}': {}
     }
@@ -185,6 +189,10 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'ENVIRONMENT'
               value: 'azure-v0'
+            }
+            {
+              name: 'AZURE_CLIENT_ID'
+              value: acrIdentity.properties.clientId
             }
             {
               name: 'AZURE_STORAGE_ACCOUNT'
@@ -225,7 +233,7 @@ resource apiStorageRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
       'Microsoft.Authorization/roleDefinitions',
       '2a2b9908-6ea1-4ae2-8e65-a410df84e7d1'
     )
-    principalId: api.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -238,7 +246,7 @@ resource dashboardStorageRole 'Microsoft.Authorization/roleAssignments@2022-04-0
       'Microsoft.Authorization/roleDefinitions',
       '2a2b9908-6ea1-4ae2-8e65-a410df84e7d1'
     )
-    principalId: dashboard.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -251,7 +259,7 @@ resource apiKeyVaultRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = 
       'Microsoft.Authorization/roleDefinitions',
       '4633458b-17de-408a-b874-0445c86b69e6'
     )
-    principalId: api.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -264,7 +272,7 @@ resource dashboardKeyVaultRole 'Microsoft.Authorization/roleAssignments@2022-04-
       'Microsoft.Authorization/roleDefinitions',
       '4633458b-17de-408a-b874-0445c86b69e6'
     )
-    principalId: dashboard.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -277,7 +285,7 @@ resource apiMlRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
       'Microsoft.Authorization/roleDefinitions',
       'f6c7c914-8db3-469d-8ca1-694a8f32e121'
     )
-    principalId: api.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -290,12 +298,13 @@ resource dashboardMlRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = 
       'Microsoft.Authorization/roleDefinitions',
       'f6c7c914-8db3-469d-8ca1-694a8f32e121'
     )
-    principalId: dashboard.identity.principalId
+    principalId: acrIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 output apiFqdn string = api.properties.configuration.ingress.fqdn
 output dashboardFqdn string = dashboard.properties.configuration.ingress.fqdn
-output apiPrincipalId string = api.identity.principalId
-output dashboardPrincipalId string = dashboard.identity.principalId
+output apiPrincipalId string = acrIdentity.properties.principalId
+output dashboardPrincipalId string = acrIdentity.properties.principalId
+output identityClientId string = acrIdentity.properties.clientId
