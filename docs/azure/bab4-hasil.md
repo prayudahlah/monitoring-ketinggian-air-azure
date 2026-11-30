@@ -269,17 +269,31 @@ identity dan `AZURE_CLIENT_ID`.
 | Item | Nilai |
 |---|---|
 | Budget | $40 per bulan |
-| Aktual November 2026 | $8,05 |
-| Synapse | $6,12 |
-| ACR | $1,13 |
-| VM | $0,42 |
-| Storage | $0,14 |
+| Notifikasi | email pada 50%, 80%, 100% actual |
+| Forecast alert | belum ada |
+| Action group | `ag-hidrologi-v0` (email) |
+| Alert lain | `alert-adf-pipeline-failed` |
+| Aktual November 2026 | $10,09 |
+| Synapse | $7,96 |
+| ACR | $1,14 |
+| VM | $0,51 |
+| Storage | $0,22 |
 | Load Balancer | $0,11 |
-| Layanan lain | sekitar $0,13 |
+| App Service | $0,08 |
+| Container Apps | $0,04 |
+| VNet | $0,02 |
+| Layanan lain | sekitar $0,00 |
+
+Synapse memakai 49,8 vCore-hour dengan tarif efektif $0,1587 per vCore-hour,
+atau sekitar $1,91 per jam untuk pool 3 node Small. Synapse menyumbang sekitar
+79 persen biaya.
 
 Kontrol biaya: Spark auto-pause 15 menit, Container Apps min replica 0, ADF
-trigger `Stopped`, compute ML min 0. Synapse menyumbang sekitar 76 persen biaya,
-jadi optimasi durasi run lebih berpengaruh daripada storage.
+trigger `Stopped`, compute ML min 0.
+
+Keterbatasan monitoring: budget API bisa tertinggal dari Cost Management
+($4,26 versus $10,09 pada periode yang sama), belum ada notifikasi forecast,
+belum ada biaya per run di dashboard, dan saldo kredit student dicek manual.
 
 ### Artefak dan screenshot
 
@@ -311,7 +325,7 @@ jadi optimasi durasi run lebih berpengaruh daripada storage.
 3. **Penyajian.** API dan dashboard menyajikan observasi, prediksi, metrik, dan
    identitas model per horizon, dengan range 24J sampai 30H dan respons 200.
 4. **Operasional.** CI/CD berjalan dengan GitHub Actions dan OIDC, RBAC memakai
-   managed identity tanpa kredensial di kode, dan biaya November $8,05 dari
+   managed identity tanpa kredensial di kode, dan biaya November $10,09 dari
    budget $40.
 
 ## Lampiran: perintah verifikasi
