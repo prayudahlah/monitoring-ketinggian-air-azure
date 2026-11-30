@@ -74,3 +74,20 @@ API menampilkan versi dan stage per horizon.
 - Atomicity rename pada mount ADLS belum terbukti.
 - ADF trigger masih `Stopped`.
 - Metrik dashboard adalah selection metrics, bukan final test.
+
+## Final test v1
+
+| Item | Nilai |
+|---|---|
+| Job | `nifty_camel_7qmf7xdxqy` |
+| Experiment | `hydrology-final-test` |
+| Mode | `--final-test-only` |
+| Marker | `gold/models/_final_test/v1_b3867c26321cc532.json` |
+| Hasil | 9 slot, 416-432 baris per slot |
+| Status job | Failed setelah evaluasi, karena `summary.json` ditulis dua kali |
+
+Evaluasi selesai sebelum kegagalan artifact logging. Metrik `final_champion_*`
+tercatat lengkap dan marker tertulis, jadi hasil dipakai tanpa mengulang final
+test. Kode diperbaiki agar `summary.json` hanya ditulis sekali.
+
+Rincian hasil dan keterbatasan ada di `docs/azure/evaluation-v1.md`.
