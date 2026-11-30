@@ -45,7 +45,7 @@ export function MetricsCard({ metrics, demo }: MetricsCardProps) {
       </div>
 
       <p className="mt-2 text-right text-[10px] text-on-surface-variant">
-        {demo ? 'Test set · data contoh' : 'Test set'}
+        {demo ? 'Selection · data contoh' : 'Selection'}
       </p>
     </div>
   )
