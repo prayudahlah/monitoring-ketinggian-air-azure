@@ -9,7 +9,7 @@ import {
 import type { DashboardData } from '../../data/mock'
 import { RANGE_OPTIONS, type Horizon, type RangeHours } from '../../data/stations'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { formatWibDateTime, formatWibDay } from '../../lib/datetime'
+import { formatWibDate, formatWibDateTime, formatWibDay } from '../../lib/datetime'
 import { formatTooltipValue } from '../../lib/format'
 
 type ChartLayout = {
@@ -231,7 +231,7 @@ export function HydrographChart({
           </h2>
           <p className="text-xs text-on-surface-variant">
             {data
-              ? `${formatWibDay(data.observed[0].t)} - ${formatWibDay(data.updatedAt)} · Observasi USGS dan prediksi LightGBM`
+              ? `${formatWibDate(data.observed[0].t)} - ${formatWibDate(data.updatedAt)} · Observasi USGS dan prediksi LightGBM`
               : 'Observasi USGS dan prediksi LightGBM'}
           </p>
         </div>
