@@ -1,5 +1,5 @@
 import { Gauge, Sparkles, TrendingUp, Waves } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DashboardHeader } from '../components/dashboard/DashboardHeader'
 import { DashboardTopBar } from '../components/dashboard/DashboardTopBar'
 import { HydrographChart } from '../components/dashboard/HydrographChart'
@@ -7,9 +7,10 @@ import { KpiCard } from '../components/dashboard/KpiCard'
 import { MetricsCard } from '../components/dashboard/MetricsCard'
 import { ModelInfoCard } from '../components/dashboard/ModelInfoCard'
 import { PredictionSummary } from '../components/dashboard/PredictionSummary'
-import { buildDashboardData } from '../data/mock'
+import { buildDashboardData, type DashboardData } from '../data/mock'
 import { getStation, type Horizon } from '../data/stations'
 import { useDashboardParams } from '../hooks/useDashboardParams'
+import { fetchDashboard } from '../lib/api'
 import { DEMO_NOW, HOUR_MS, formatTargetLabel, formatWibDateTime, formatWibTime } from '../lib/datetime'
 import { formatSigned } from '../lib/format'
 
@@ -17,21 +18,48 @@ export default function DashboardPage() {
   const {
     stationId,
     horizon,
+    range,
     demo,
     setStationId,
     setHorizon,
+    setRange,
     setDemo,
   } = useDashboardParams()
 
   const station = getStation(stationId)
-  const data = useMemo(
-    () => (demo ? buildDashboardData(station, horizon) : null),
-    [demo, horizon, station],
-  )
-
+  const [data, setData] = useState<DashboardData | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
   const timers = useRef<number[]>([])
+
+  useEffect(() => {
+    if (demo) {
+      setData(buildDashboardData(station, horizon))
+      setError('')
+      setRefreshing(false)
+      return
+    }
+    let active = true
+    setRefreshing(true)
+    setError('')
+    fetchDashboard(stationId, horizon, range)
+      .then((next) => {
+        if (active) setData(next)
+      })
+      .catch(() => {
+        if (active) {
+          setData(null)
+          setError('Data API belum tersedia. Coba lagi atau aktifkan data contoh.')
+        }
+      })
+      .finally(() => {
+        if (active) setRefreshing(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [demo, horizon, range, station, stationId])
 
   useEffect(() => {
     return () => {
@@ -45,20 +73,30 @@ export default function DashboardPage() {
     timers.current.push(timer)
   }
 
-  function handleRefresh() {
+  async function handleRefresh() {
     if (refreshing) return
     setRefreshing(true)
     setMessage('')
+    setError('')
 
-    const timer = window.setTimeout(() => {
+    if (demo) {
+      const timer = window.setTimeout(() => {
+        setRefreshing(false)
+        flashMessage('Data contoh dimuat ulang.')
+      }, 600)
+      timers.current.push(timer)
+      return
+    }
+
+    try {
+      const next = await fetchDashboard(stationId, horizon, range)
+      setData(next)
+      flashMessage('Data diperbarui.')
+    } catch {
+      setError('Gagal memuat data. Coba lagi.')
+    } finally {
       setRefreshing(false)
-      flashMessage(
-        demo
-          ? 'Data contoh dimuat ulang.'
-          : 'Belum ada data baru. Pipeline harian belum berjalan.',
-      )
-    }, 600)
-    timers.current.push(timer)
+    }
   }
 
   function handleToggleDemo() {
@@ -86,7 +124,9 @@ export default function DashboardPage() {
 
   const prediction = data?.predictions.find((item) => item.horizon === horizon)
   const targetTime = formatTargetLabel(
-    new Date(DEMO_NOW.getTime() + horizon * HOUR_MS),
+    prediction
+      ? new Date(prediction.t)
+      : new Date(DEMO_NOW.getTime() + horizon * HOUR_MS),
   )
   const lastUpdated = data ? formatWibDateTime(data.updatedAt) : '—'
   const modelName = `hydrology-${station.id}-h${horizon}`
@@ -100,7 +140,7 @@ export default function DashboardPage() {
           demo={demo}
           horizon={horizon}
           lastUpdated={lastUpdated}
-          message={message}
+          message={error || message}
           onHorizonChange={handleHorizonChange}
           onRefresh={handleRefresh}
           onStationChange={handleStationChange}
@@ -158,8 +198,10 @@ export default function DashboardPage() {
             <HydrographChart
               data={data}
               horizon={horizon}
+              onRangeChange={setRange}
               onRefresh={handleRefresh}
               onShowDemo={handleShowDemo}
+              rangeHours={range}
               refreshing={refreshing}
             />
           </div>

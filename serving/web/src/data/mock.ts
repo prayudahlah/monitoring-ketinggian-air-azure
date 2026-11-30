@@ -33,7 +33,7 @@ export type DashboardData = {
   change6h: number
   change24h: number
   discharge: number
-  metrics: ModelMetrics
+  metrics: ModelMetrics | null
   model: DashboardModel
   updatedAt: Date
 }

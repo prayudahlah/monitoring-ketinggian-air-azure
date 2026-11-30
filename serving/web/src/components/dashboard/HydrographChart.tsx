@@ -7,9 +7,9 @@ import {
   type TouchEvent,
 } from 'react'
 import type { DashboardData } from '../../data/mock'
-import type { Horizon } from '../../data/stations'
+import { RANGE_OPTIONS, type Horizon, type RangeHours } from '../../data/stations'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { formatChartNow, formatWibDateTime, formatWibDay } from '../../lib/datetime'
+import { formatWibDateTime, formatWibDay } from '../../lib/datetime'
 import { formatTooltipValue } from '../../lib/format'
 
 type ChartLayout = {
@@ -160,16 +160,20 @@ function smoothPath(points: ChartPoint[]): string {
 type HydrographChartProps = {
   data: DashboardData | null
   horizon: Horizon
+  rangeHours: RangeHours
   refreshing: boolean
   onRefresh: () => void
+  onRangeChange: (range: RangeHours) => void
   onShowDemo: () => void
 }
 
 export function HydrographChart({
   data,
   horizon,
+  rangeHours,
   refreshing,
   onRefresh,
+  onRangeChange,
   onShowDemo,
 }: HydrographChartProps) {
   const isDesktop = useMediaQuery('(min-width: 640px)')
@@ -223,13 +227,36 @@ export function HydrographChart({
       <div className="flex flex-col gap-2 border-b border-outline-variant/30 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-primary sm:text-lg">
-            Hidrograf 72 jam
+            Hidrograf
           </h2>
           <p className="text-xs text-on-surface-variant">
-            Observasi USGS dan prediksi LightGBM
+            {data
+              ? `${formatWibDay(data.observed[0].t)} - ${formatWibDay(data.updatedAt)} · Observasi USGS dan prediksi LightGBM`
+              : 'Observasi USGS dan prediksi LightGBM'}
           </p>
         </div>
-        <div className="flex items-center gap-4 font-mono text-[10px] text-on-surface-variant">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] text-on-surface-variant">
+          <div
+            aria-label="Rentang hidrograf"
+            className="inline-flex rounded-[10px] bg-surface-container-low p-1"
+            role="group"
+          >
+            {RANGE_OPTIONS.map((option) => (
+              <button
+                aria-pressed={rangeHours === option.value}
+                className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed ${
+                  rangeHours === option.value
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'text-on-surface-variant hover:text-primary'
+                }`}
+                key={option.value}
+                onClick={() => onRangeChange(option.value)}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <span className="flex items-center gap-1.5">
             <span className="block h-0.5 w-4 rounded-full bg-secondary" aria-hidden="true" />
             Observasi
@@ -248,7 +275,7 @@ export function HydrographChart({
         <div className="mt-3 flex flex-1 flex-col justify-between">
           <div className="relative w-full">
             <svg
-              aria-label={`Hidrograf 72 jam stasiun ${data.station.name}. Observasi dan prediksi H+1, H+6, dan H+24.`}
+              aria-label={`Hidrograf stasiun ${data.station.name}. Observasi dan prediksi H+1, H+6, dan H+24.`}
               className="h-auto w-full overflow-visible"
               onMouseLeave={() => setActivePoint(null)}
               onMouseMove={handleMouseMove}
@@ -351,18 +378,6 @@ export function HydrographChart({
                       stroke={selected ? '#ffffff' : 'none'}
                       strokeWidth={selected ? 1.5 : 0}
                     />
-                    {!selected && !layout.compact ? (
-                      <text
-                        fill="#002541"
-                        fontFamily='"JetBrains Mono Variable", monospace'
-                        fontSize="10"
-                        textAnchor="middle"
-                        x={point.x}
-                        y={point.y - 9}
-                      >
-                        {point.value.toFixed(2)}
-                      </text>
-                    ) : null}
                   </g>
                 )
               })}
@@ -396,58 +411,43 @@ export function HydrographChart({
                 fontFamily='"JetBrains Mono Variable", monospace'
                 fontSize="10"
               >
-                {layout.compact ? (
-                  <>
-                    <text textAnchor="start" x={layout.xStart} y={layout.labelY}>
-                      {formatWibDay(data.observed[0].t)}
-                    </text>
-                    <text textAnchor="middle" x={layout.width / 2} y={layout.labelY}>
-                      {formatWibDay(data.observed[0].t + 48 * 60 * 60 * 1000)}
-                    </text>
-                    <text
-                      fill="#002541"
-                      fontWeight="600"
-                      textAnchor="middle"
-                      x={layout.xNow}
-                      y={layout.labelY}
-                    >
-                      Sekarang
-                    </text>
-                    <text textAnchor="end" x={layout.right} y={layout.labelY}>
-                      +24h
-                    </text>
-                  </>
-                ) : (
-                  <>
-                    <text textAnchor="start" x={layout.xStart} y={layout.labelY}>
-                      {formatWibDay(data.observed[0].t)}
-                    </text>
-                    <text textAnchor="middle" x="200" y={layout.labelY}>
-                      {formatWibDay(data.observed[0].t + 24 * 60 * 60 * 1000)}
-                    </text>
-                    <text textAnchor="middle" x="360" y={layout.labelY}>
-                      {formatWibDay(data.observed[0].t + 48 * 60 * 60 * 1000)}
-                    </text>
-                    <text
-                      fill="#002541"
-                      fontWeight="600"
-                      textAnchor="middle"
-                      x={layout.xNow}
-                      y={layout.labelY}
-                    >
-                      {formatChartNow(data.updatedAt)}
-                    </text>
-                    <text textAnchor="middle" x={layout.forecastX[1]} y={layout.labelY}>
-                      +1h
-                    </text>
-                    <text textAnchor="middle" x={layout.forecastX[6]} y={layout.labelY}>
-                      +6h
-                    </text>
-                    <text textAnchor="middle" x={layout.forecastX[24]} y={layout.labelY}>
-                      +24h
-                    </text>
-                  </>
-                )}
+                {(() => {
+                  const firstT = data.observed[0].t
+                  const lastT = data.updatedAt.getTime()
+                  const middleT = firstT + (lastT - firstT) / 2
+                  return (
+                    <>
+                      <text textAnchor="start" x={layout.xStart} y={layout.labelY}>
+                        {formatWibDay(firstT)}
+                      </text>
+                      <text textAnchor="middle" x={(layout.xStart + layout.xNow) / 2} y={layout.labelY}>
+                        {formatWibDay(middleT)}
+                      </text>
+                      <text
+                        fill="#002541"
+                        fontWeight="600"
+                        textAnchor="middle"
+                        x={layout.xNow}
+                        y={layout.labelY}
+                      >
+                        Sekarang
+                      </text>
+                      {!layout.compact ? (
+                        <>
+                          <text textAnchor="middle" x={layout.forecastX[1]} y={layout.labelY}>
+                            +1h
+                          </text>
+                          <text textAnchor="middle" x={layout.forecastX[6]} y={layout.labelY}>
+                            +6h
+                          </text>
+                        </>
+                      ) : null}
+                      <text textAnchor="end" x={layout.right} y={layout.labelY}>
+                        +24h
+                      </text>
+                    </>
+                  )
+                })()}
               </g>
 
               {activePoint ? (

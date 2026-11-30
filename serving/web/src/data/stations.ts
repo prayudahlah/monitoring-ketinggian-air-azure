@@ -1,6 +1,14 @@
 export const HORIZONS = [1, 6, 24] as const
 export type Horizon = (typeof HORIZONS)[number]
 
+export const RANGE_OPTIONS = [
+  { value: 24, label: '24J' },
+  { value: 72, label: '72J' },
+  { value: 168, label: '7H' },
+  { value: 720, label: '30H' },
+] as const
+export type RangeHours = (typeof RANGE_OPTIONS)[number]['value']
+
 export type ModelMetrics = {
   mae: number
   rmse: number
@@ -104,4 +112,11 @@ export function parseStationId(value: string | null): string {
 
 export function getStation(stationId: string): Station {
   return STATIONS.find((station) => station.id === stationId) ?? STATIONS[0]
+}
+
+export function parseRange(value: string | null): RangeHours {
+  const parsed = Number(value)
+  return RANGE_OPTIONS.some((option) => option.value === parsed)
+    ? (parsed as RangeHours)
+    : 72
 }
