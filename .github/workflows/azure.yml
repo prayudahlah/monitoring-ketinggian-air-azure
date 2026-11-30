@@ -34,11 +34,13 @@ jobs:
       - name: Install lint dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff
+          pip install ruff pytest pyyaml pandas==2.2.3 numpy==1.26.4
       - name: Lint
-        run: ruff check serving azureml/src infra/scripts
+        run: ruff check serving azureml/src azureml/tests infra/scripts
       - name: Compile Python
         run: python -m compileall -q azureml/src infra/scripts serving/api
+      - name: Unit tests
+        run: pytest -q azureml/tests
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
