@@ -97,10 +97,6 @@ jobs:
             --resource-group "$AZURE_RESOURCE_GROUP" \
             --name ca-dash-hidrologi \
             --image "$AZURE_ACR_LOGIN_SERVER/web:${GITHUB_SHA}"
-          az containerapp ingress update \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name ca-dash-hidrologi \
-            --target-port 80
       - name: Smoke test
         run: |
           curl -fsS "https://${API_FQDN}/health" >/dev/null
