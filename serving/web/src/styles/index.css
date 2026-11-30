@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  --color-surface: #faf8ff;
+  --color-surface-dim: #d2d9f4;
+  --color-surface-bright: #faf8ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f3ff;
+  --color-surface-container: #eaedff;
+  --color-surface-container-high: #e2e7ff;
+  --color-surface-container-highest: #dae2fd;
+  --color-on-surface: #131b2e;
+  --color-on-surface-variant: #42474e;
+  --color-inverse-surface: #283044;
+  --color-inverse-on-surface: #eef0ff;
+  --color-outline: #73777f;
+  --color-outline-variant: #c2c7cf;
+  --color-surface-tint: #3a6188;
+
+  --color-primary: #002541;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0b3b60;
+  --color-on-primary-container: #7fa6d0;
+  --color-inverse-primary: #a3caf6;
+  --color-primary-fixed: #d0e4ff;
+  --color-primary-fixed-dim: #a3caf6;
+  --color-on-primary-fixed: #001d35;
+  --color-on-primary-fixed-variant: #1f496f;
+
+  --color-secondary: #006781;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #8fdfff;
+  --color-on-secondary-container: #00647d;
+  --color-secondary-fixed: #b9eaff;
+  --color-secondary-fixed-dim: #81d1f0;
+  --color-on-secondary-fixed: #001f29;
+  --color-on-secondary-fixed-variant: #004d62;
+
+  --color-tertiary: #00282e;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #003f49;
+  --color-on-tertiary-container: #00b2ca;
+  --color-tertiary-fixed: #a2eeff;
+  --color-tertiary-fixed-dim: #2fd9f4;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply overflow-x-hidden bg-surface font-sans text-on-surface antialiased;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+
+  ::selection {
+    background: var(--color-primary-fixed);
+    color: var(--color-primary);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-outline-variant/50 bg-surface-container-lowest;
+    box-shadow:
+      0 1px 3px 0 rgb(15 23 42 / 0.04),
+      0 1px 2px -1px rgb(15 23 42 / 0.04);
+  }
+
+  .card-hover {
+    @apply transition-shadow duration-200;
+  }
+
+  .card-hover:hover {
+    box-shadow:
+      0 4px 6px -1px rgb(15 23 42 / 0.06),
+      0 2px 4px -2px rgb(15 23 42 / 0.04);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed focus-visible:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed focus-visible:ring-offset-2;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-container-low hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed focus-visible:ring-offset-2;
+  }
+
+  .field {
+    @apply w-full rounded-[10px] border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface outline-none transition focus:border-secondary focus:ring-2 focus:ring-tertiary-fixed;
+  }
+
+  .mono-label {
+    @apply font-mono text-[11px] uppercase tracking-wider text-on-surface-variant;
+  }
+}
+
+@utility shadow-card {
+  box-shadow:
+    0 1px 3px 0 rgb(15 23 42 / 0.04),
+    0 1px 2px -1px rgb(15 23 42 / 0.04);
+}
+
+@utility shadow-card-hover {
+  box-shadow:
+    0 4px 6px -1px rgb(15 23 42 / 0.06),
+    0 2px 4px -2px rgb(15 23 42 / 0.04);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

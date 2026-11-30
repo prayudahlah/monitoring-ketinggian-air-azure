@@ -38,8 +38,28 @@ synapse/pipeline/     Synapse pipeline definition
 adf/                  linked services, pipeline, stopped trigger
 azureml/              training image, environment, job
 serving/              API and dashboard containers
+serving/web/          React + Vite frontend (landing + dashboard)
 docs/azure/           architecture, mapping, runbook, RBAC
 ```
+
+## Frontend
+
+The approved Google Stitch design is implemented in `serving/web` as a React
+application with a landing page and a dashboard.
+
+```bash
+cd serving/web
+npm install
+npm run dev
+```
+
+- `/` landing page
+- `/dashboard` empty state (default)
+- `/dashboard?demo=1` dashboard with labeled sample data
+
+The frontend is local-only for now: it is not deployed, not connected to the
+FastAPI API, and the Streamlit dashboard is still present. All sample values
+are demonstration data, not research results.
 
 ## Implementation
 
@@ -54,6 +74,7 @@ Azure ML command job.
 - Trigger `tr_daily_0600_wib` is **Stopped**.
 - Azure ML environment `hydrology-training:v1`.
 - Container Apps API and dashboard run with `minReplicas: 0`.
+- React frontend is implemented locally in `serving/web`; it is not deployed.
 - No data pipeline, notebook, training, or prediction has been run.
 
 ## Deploy artifacts
