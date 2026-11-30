@@ -741,8 +741,6 @@ def main() -> int:
                         mlflow.set_tag(f"gate_{slot}", "champion_holds")
                     summary["slots"][slot] = slot_summary
 
-        mlflow.log_dict(summary, "summary.json")
-
         if args.evaluate_final_test:
             if final_frame is None or protocol.final_test is None:
                 raise RuntimeError("protocol has no final test window")
@@ -757,7 +755,8 @@ def main() -> int:
                 snapshot_id=snapshot_id,
                 summary=summary,
             )
-            mlflow.log_dict(summary, "summary.json")
+
+        mlflow.log_dict(summary, "summary.json")
 
     print(json.dumps(summary, default=str))
     return 0
