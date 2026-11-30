@@ -77,16 +77,21 @@ def normalize_serving(payload: dict) -> dict:
             "change24h": item.get("change24h", 0),
             "discharge": item.get("discharge", 0),
             "model": item.get("model", {}),
+            "models": item.get("models", {}),
             "updatedAt": item.get("updatedAt"),
         }
         observations[station_id] = item.get("observed", [])
         predictions[station_id] = item.get("predictions", [])
+    first_model = next(
+        (station.get("model", {}) for station in stations.values() if station.get("model")),
+        {},
+    )
     return {
         "generated_at": None,
-        "dataset_version": None,
-        "model_version": "hydrology-backfill-30",
-        "features": 48,
-        "trained_at": "2026-11-30",
+        "dataset_version": first_model.get("datasetVersion"),
+        "model_version": first_model.get("version") or "unknown",
+        "features": first_model.get("features", 48),
+        "trained_at": first_model.get("trainedAt") or "unknown",
         "stations": stations,
         "observations": observations,
         "predictions": predictions,
@@ -182,6 +187,9 @@ def dashboard(
     if not station:
         raise HTTPException(status_code=404, detail="station not in serving data")
 
+    model_info = station.get("models", {}).get(str(horizon)) or station.get(
+        "model", {}
+    )
     observations = data.get("observations", {}).get(station_id, [])
     predictions = data.get("predictions", {}).get(station_id, [])
     if not observations:
@@ -233,10 +241,12 @@ def dashboard(
         "discharge": station.get("discharge", 0),
         "metrics": metrics,
         "model": {
-            "name": model_name,
-            "version": data.get("model_version", "unknown"),
-            "features": data.get("features", 48),
-            "trainedAt": station.get("model", {}).get("trainedAt", ""),
+            "name": model_info.get("name") or model_name,
+            "version": model_info.get("version")
+            or station.get("model", {}).get("version")
+            or data.get("model_version", "unknown"),
+            "features": model_info.get("features", 48),
+            "trainedAt": model_info.get("trainedAt", ""),
         },
         "updatedAt": station.get("updatedAt"),
     }
