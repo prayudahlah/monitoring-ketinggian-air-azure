@@ -59,3 +59,5 @@ FEATURE_COLS = (
 
 TARGET_COLS = ("y_h1", "y_h6", "y_h24")
 HORIZONS = (1, 6, 24)
+
+PREPROCESSING_VERSION = "gold-v1"

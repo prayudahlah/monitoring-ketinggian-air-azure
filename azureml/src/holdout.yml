@@ -1,0 +1,37 @@
+# Evaluation protocols for the hydrology pipeline.
+#
+# v1 is frozen for the research report. Do not edit it: changing a split
+# invalidates the champion history. Add a new protocol version instead.
+#
+# v2 is the operational protocol. It is bounded expanding: training grows
+# with new data until train.max_days, then the start moves forward.
+protocols:
+  v1:
+    mode: fixed
+    description: Frozen 120-day snapshot used for thesis reporting.
+    data:
+      start: 2015-06-26
+      end: 2015-10-30
+    train:
+      start: 2015-07-10
+      end: 2015-09-25
+    selection:
+      start: 2015-09-26
+      end: 2015-10-10
+    final_test:
+      start: 2015-10-11
+      end: 2015-10-28
+    maturity_days: 0
+    min_rows_per_slot: 300
+
+  v2:
+    mode: bounded_expanding
+    description: Operational protocol anchored on the latest mature data.
+    anchor: mature_max_date
+    maturity_days: 3
+    train:
+      min_days: 90
+      max_days: 730
+    selection_days: 21
+    final_test: null
+    min_rows_per_slot: 300

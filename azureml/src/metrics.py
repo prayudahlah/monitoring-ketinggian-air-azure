@@ -73,3 +73,5 @@ def event_metrics(y_true, y_pred, threshold: float) -> dict:
         else math.nan
     )
     return {"pod": pod, "far": far, "csi": csi}
+
+METRICS_VERSION = "metrics-v1"

@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+experiment_name: hydrology-backfill-120
+display_name: hydrology-lightgbm-backfill-120
+compute: azureml:cpu-cluster
+environment: azureml:hydrology-training@latest
+code: src
+command: >-
+  python train.py --protocol v1 --gold-features ${{inputs.gold_features}} --export-dir ${{outputs.models}}
+environment_variables:
+  MLFLOW_TRACKING_URI: https://eastasia.api.azureml.ms/mlflow/v1.0/subscriptions/838d94c7-d2fd-4c8c-8ceb-ad3ce9dfc707/resourceGroups/rg-hidrologi-v0/providers/Microsoft.MachineLearningServices/workspaces/mlw-hidrologi-v0
+  MLFLOW_EXPERIMENT: hydrology-backfill-120
+  TRAIN_START: "2015-07-10"
+  TRAIN_END: "2015-09-25"
+  TRAIN_VAL_START: "2015-09-26"
+  TRAIN_VAL_END: "2015-10-10"
+  TRAIN_TEST_START: "2015-10-11"
+  TRAIN_TEST_END: "2015-10-28"
+  TRAIN_MIN_ROWS: "2000"
+  TRAIN_INCLUDE_PARTIAL: "false"
+inputs:
+  gold_features:
+    type: uri_folder
+    mode: ro_mount
+    path: azureml://datastores/adls_gold/paths/delta/features
+outputs:
+  models:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/adls_gold/paths/models
