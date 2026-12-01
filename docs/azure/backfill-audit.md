@@ -229,6 +229,36 @@ Dengan model yang sama, 10 tahun memerlukan sekitar 5,6 jam dan biaya
 $10-11 sebelum overhead. Rentang audit $13-19 tetap dipakai sebagai batas
 konservatif.
 
+## 11. Hasil backfill 8 tahun
+
+| Item | Nilai |
+|---|---|
+| Run | `dac8b025-8ab7-433d-9492-256ee35acda5` |
+| Window | 2018-12-01..2026-11-30 |
+| Durasi | 105 menit |
+| Gold rows | 210.384 |
+| Gold trainable | 205.298 |
+| Dataset version | `g1-a3a0f6fb` |
+| Bronze v2 | 35.067 file, 918,5 MB |
+| Silver v2 | 1.262 file, 41,5 MB |
+| Gold v2 | 18.645 file, 401,4 MB |
+| Biaya run | sekitar $3,34 |
+| Total termasuk tiga kegagalan | sekitar $5,76 |
+
+Run jauh lebih cepat dari estimasi 4,5 jam karena penulisan Bronze dan meteo
+dikelompokkan, bukan lagi memindai seluruh data per hari.
+
+Tiga kegagalan sebelumnya:
+
+1. USGS menolak rentang lebih dari 1.100 hari.
+2. Open-Meteo mengembalikan 500 untuk request 8 tahun dengan 12 variabel.
+3. Open-Meteo mengembalikan respons non-JSON yang tidak ditangkap retry.
+
+Perbaikannya: fetch USGS per 1.100 hari, fetch meteo per tahun kalender,
+penulisan dikelompokkan per hari, dan retry menangkap error parsing.
+
+v1 tetap utuh: Gold `features` dan `station_hourly` berada di Delta version 4.
+
 ## Lampiran query read-only
 
 ```bash
