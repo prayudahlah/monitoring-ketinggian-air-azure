@@ -1,0 +1,144 @@
+{
+ "properties": {
+  "description": "Backfill v2 8 tahun: 2018-12-01..2026-11-30 ke prefix v2. Timeout 8 jam, tanpa retry.",
+  "activities": [
+   {
+    "name": "ingest",
+    "type": "SynapseNotebook",
+    "dependsOn": [],
+    "policy": {
+     "retry": 0,
+     "retryIntervalInSeconds": 300,
+     "secureInput": false,
+     "secureOutput": false,
+     "timeout": "0.08:00:00"
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebook": {
+      "referenceName": "01_ingest",
+      "type": "NotebookReference"
+     },
+     "sparkPool": {
+      "referenceName": "sparksmall",
+      "type": "BigDataPoolReference"
+     },
+     "parameters": {
+      "window_start": {
+       "type": "string",
+       "value": "2018-12-01"
+      },
+      "window_end": {
+       "type": "string",
+       "value": "2026-11-30"
+      },
+      "force_refresh": {
+       "type": "string",
+       "value": "false"
+      },
+      "path_prefix": {
+       "type": "string",
+       "value": "v2"
+      }
+     }
+    }
+   },
+   {
+    "name": "silver",
+    "type": "SynapseNotebook",
+    "dependsOn": [
+     {
+      "activity": "ingest",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "retry": 0,
+     "retryIntervalInSeconds": 300,
+     "secureInput": false,
+     "secureOutput": false,
+     "timeout": "0.08:00:00"
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebook": {
+      "referenceName": "02_silver",
+      "type": "NotebookReference"
+     },
+     "sparkPool": {
+      "referenceName": "sparksmall",
+      "type": "BigDataPoolReference"
+     },
+     "parameters": {
+      "window_start": {
+       "type": "string",
+       "value": "2018-12-01"
+      },
+      "window_end": {
+       "type": "string",
+       "value": "2026-11-30"
+      },
+      "lookback_days": {
+       "type": "string",
+       "value": "7"
+      },
+      "path_prefix": {
+       "type": "string",
+       "value": "v2"
+      }
+     }
+    }
+   },
+   {
+    "name": "gold",
+    "type": "SynapseNotebook",
+    "dependsOn": [
+     {
+      "activity": "silver",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "retry": 0,
+     "retryIntervalInSeconds": 300,
+     "secureInput": false,
+     "secureOutput": false,
+     "timeout": "0.08:00:00"
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebook": {
+      "referenceName": "03_gold",
+      "type": "NotebookReference"
+     },
+     "sparkPool": {
+      "referenceName": "sparksmall",
+      "type": "BigDataPoolReference"
+     },
+     "parameters": {
+      "window_start": {
+       "type": "string",
+       "value": "2018-12-01"
+      },
+      "window_end": {
+       "type": "string",
+       "value": "2026-11-30"
+      },
+      "min_trainable_ratio": {
+       "type": "string",
+       "value": "0.5"
+      },
+      "path_prefix": {
+       "type": "string",
+       "value": "v2"
+      }
+     }
+    }
+   }
+  ]
+ }
+}
