@@ -5,7 +5,7 @@ set -euo pipefail
 ACR="${AZURE_ACR_NAME:-acrhidrogkiq7v7oc3lns}"
 LOGIN_SERVER="${ACR}.azurecr.io"
 TAG="${1:-v1}"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 az acr login --name "$ACR"
 

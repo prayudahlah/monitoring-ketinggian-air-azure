@@ -1,5 +1,9 @@
 # Agent handover - Azure hydrology
 
+> **Historis.** Dokumen ini mendokumentasikan arsitektur v0 yang memakai ADF
+> dan Bicep. ADF dan `infra/` sudah dihapus. Untuk arsitektur saat ini, lihat
+> `README.md`, `docs/azure/architecture.md`, dan `docs/azure/runbook.md`.
+
 Dokumen ini adalah entry point untuk anggota kelompok dan AI agent mereka.
 Baca dokumen ini sebelum menyentuh Azure.
 

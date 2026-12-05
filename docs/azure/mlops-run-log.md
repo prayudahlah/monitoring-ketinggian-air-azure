@@ -39,7 +39,7 @@ Keputusan untuk semua slot adalah `bootstrap` karena metadata lama belum memilik
 | 11454000-h6 | v6 Production | 0.0230 | 0.799 |
 | 11454000-h24 | v6 Production | 0.0783 | 0.019 |
 
-Serving `gold/serving/metrics.json` memakai angka selection di atas, dengan
+Serving `gold/serving/model_metrics.json` memakai angka selection di atas, dengan
 provenance run, versi model, protokol, dan window.
 
 ## Serving
@@ -47,9 +47,9 @@ provenance run, versi model, protokol, dan window.
 | Run | Hasil |
 |---|---|
 | `e268f30d-d417-4224-aafb-b6d82ec27a62` | prediksi 7 hari dari 9 champion |
-| `e1a366cd-a227-44cd-9a43-147c91f0ca35` | export dashboard.json |
+| `e1a366cd-a227-44cd-9a43-147c91f0ca35` | publish serving_state.json dan model_metrics.json |
 
-`dashboard.json` berisi 3.072 observasi per stasiun dan 3 prediksi per stasiun.
+`serving_state.json` berisi 3.072 observasi per stasiun dan 3 prediksi per stasiun.
 API menampilkan versi dan stage per horizon.
 
 ## PR dan deploy
@@ -72,7 +72,7 @@ API menampilkan versi dan stage per horizon.
   tanggal. Uji DQ dengan window pendek harus memakai jalur yang aman atau
   predicate yang lebih sempit.
 - Atomicity rename pada mount ADLS belum terbukti.
-- ADF trigger masih `Stopped`.
+- Trigger Synapse `Started` untuk 7-11 Desember 2026.
 - Metrik dashboard adalah selection metrics, bukan final test.
 
 ## Final test v1

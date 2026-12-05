@@ -35,3 +35,15 @@ protocols:
     selection_days: 21
     final_test: null
     min_rows_per_slot: 300
+
+  v3:
+    mode: bounded_expanding
+    description: Eight-year bounded expanding protocol for production retraining.
+    anchor: mature_max_date
+    maturity_days: 3
+    train:
+      min_days: 365
+      max_days: 2920
+    selection_days: 21
+    final_test: null
+    min_rows_per_slot: 300

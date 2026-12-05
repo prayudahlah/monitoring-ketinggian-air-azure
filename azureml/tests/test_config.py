@@ -7,14 +7,17 @@ import yaml
 
 AZUREML = Path(__file__).resolve().parents[1]
 
-CONFIGS = ("train_job.yml", "train_backfill120.yml")
+CONFIGS = {
+    "train_job.yml": "v3",
+    "train_backfill120.yml": "v1",
+}
 
 
-@pytest.mark.parametrize("name", CONFIGS)
-def test_job_configs_use_protocol_name(name: str) -> None:
+@pytest.mark.parametrize("name,protocol", CONFIGS.items())
+def test_job_configs_use_protocol_name(name: str, protocol: str) -> None:
     config = yaml.safe_load((AZUREML / name).read_text(encoding="utf-8"))
     command = config["command"]
-    assert "--protocol v1" in command
+    assert f"--protocol {protocol}" in command
     assert "--protocol 1 " not in command
     assert "--gold-features ${{inputs.gold_features}}" in command
     assert "--export-dir ${{outputs.models}}" in command
