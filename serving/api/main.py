@@ -267,7 +267,7 @@ def predict(
         raise HTTPException(
             status_code=400, detail="horizon must be one of 1, 6, 24"
         )
-    payload = dashboard(station_id=station_id, horizon=horizon)
+    payload = dashboard(station_id=station_id, horizon=horizon, hours=72)
     prediction = next(
         (item for item in payload["predictions"] if int(item["horizon"]) == horizon),
         None,
