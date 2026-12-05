@@ -2,44 +2,36 @@
 
 Azure implementation of the hydrology medallion pipeline.
 
-## Handover
-
-Mulai dari `docs/azure/agent-handover.md`. Dokumen itu menjelaskan urutan baca,
-batas no-run, inventory resource, dan status implementasi.
-
 ## Services
 
 ```text
 ADLS Gen2
   bronze -> silver -> gold
 
-ADF
-  triggers the Synapse pipeline and polls its status
-
-Synapse Spark
-  01_ingest -> 02_silver -> 03_gold -> 04_predict
+Synapse
+  trigger -> pl_daily_hidrologi_syn
+  01_ingest -> 02_silver -> 03_gold -> 04_predict -> 05_publish_serving
 
 Azure ML
   LightGBM training + managed MLflow
 
 Container Apps
-  FastAPI + Streamlit, minReplicas 0
+  FastAPI + React, minReplicas 0
 
-Key Vault, ACR, Log Analytics, Application Insights, Budget
+Key Vault, ACR, Log Analytics, Application Insights
 ```
 
 ## Repository layout
 
 ```text
-infra/bicep/          Azure infrastructure
-infra/scripts/        deployment helpers
-synapse/notebooks/    PySpark notebooks, code visible
+scripts/              deployment helpers
+synapse/notebooks/    PySpark notebooks
 synapse/pipeline/     Synapse pipeline definition
-adf/                  linked services, pipeline, stopped trigger
+synapse/trigger/      schedule trigger
 azureml/              training image, environment, job
 serving/              API and dashboard containers
-serving/web/          React + Vite frontend (landing + dashboard)
-docs/azure/           architecture, mapping, runbook, RBAC
+serving/web/          React frontend
+docs/                 architecture, runbook, RBAC
 ```
 
 ## Frontend
@@ -57,37 +49,39 @@ npm run dev
 - `/dashboard` empty state (default)
 - `/dashboard?demo=1` dashboard with labeled sample data
 
-The frontend is local-only for now: it is not deployed, not connected to the
-FastAPI API, and the Streamlit dashboard is still present. All sample values
-are demonstration data, not research results.
+The frontend is local-only for now: it is not connected to the FastAPI API in
+local development, and the Streamlit dashboard is still present. All sample
+values are demonstration data, not research results.
 
 ## Implementation
 
 Synapse notebooks contain the transformations directly. Training runs as an
-Azure ML command job.
+Azure ML command job. ADF is no longer used; the schedule lives in the Synapse
+trigger.
 
 ## Current status
 
-- Infrastructure deployed in `eastasia`.
-- Synapse notebooks and pipeline deployed.
-- ADF fallback pipeline deployed with status polling.
-- Trigger `tr_daily_0600_wib` is **Stopped**.
-- Azure ML environment `hydrology-training:v1`.
+- Synapse notebooks, pipeline, and trigger are deployable from `synapse/`.
+- `05_publish_serving` is step 5 of the daily pipeline.
+- Serving blobs: `gold/serving/serving_state.json` and
+  `gold/serving/model_metrics.json`.
+- Trigger `tr_daily_0600_wib` runs daily at 06:00 Jakarta, 7-11 December 2026.
 - Container Apps API and dashboard run with `minReplicas: 0`.
-- React frontend is implemented locally in `serving/web`; it is not deployed.
-- No data pipeline, notebook, training, or prediction has been run.
+- Infrastructure is managed manually in Azure; there is no Bicep in this
+  repository.
+- CI/CD covers tests, container images, serving, and Synapse artifacts.
 
 ## Deploy artifacts
 
 ```bash
-python infra/scripts/deploy_synapse.py
-python infra/scripts/deploy_adf.py
+python scripts/deploy_synapse.py
+./scripts/build_training.sh v1
 az ml environment create --file azureml/environment.yml \
-  --resource-group rg-hidrologi-v0 \
-  --workspace-name mlw-hidrologi-v0
+  --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
 ```
 
-## Run later
+Serving is deployed by GitHub Actions on push to `main`.
 
-See `docs/azure/runbook.md`. Do not run the pipeline until the sample window
-and budget are approved.
+## Run
+
+See `docs/azure/runbook.md`.

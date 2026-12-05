@@ -38,8 +38,12 @@ STATION_INFO = {
 }
 ACCOUNT = os.getenv("AZURE_STORAGE_ACCOUNT", "sthidrogkiq7v7oc3lns")
 CONTAINER = os.getenv("AZURE_STORAGE_CONTAINER", "gold")
-BLOB = os.getenv("SERVING_BLOB", "serving/dashboard.json")
-METRICS_BLOB = os.getenv("METRICS_BLOB", "serving/metrics.json")
+SERVING_STATE_BLOB = os.getenv(
+    "SERVING_STATE_BLOB", "serving/serving_state.json"
+)
+MODEL_METRICS_BLOB = os.getenv(
+    "MODEL_METRICS_BLOB", "serving/model_metrics.json"
+)
 CACHE_SECONDS = int(os.getenv("SERVING_CACHE_SECONDS", "60"))
 
 _cache: dict[str, Any] = {"at": 0.0, "data": None}
@@ -102,7 +106,7 @@ def load_metrics() -> dict:
     now = time.time()
     if _metrics_cache["data"] is not None and now - _metrics_cache["at"] < CACHE_SECONDS:
         return _metrics_cache["data"]
-    url = f"https://{ACCOUNT}.blob.core.windows.net/{CONTAINER}/{METRICS_BLOB}"
+    url = f"https://{ACCOUNT}.blob.core.windows.net/{CONTAINER}/{MODEL_METRICS_BLOB}"
     client = BlobClient.from_blob_url(url, credential=DefaultAzureCredential())
     payload = json.loads(client.download_blob().readall())
     _metrics_cache["at"] = now
@@ -114,7 +118,7 @@ def load_serving() -> dict:
     now = time.time()
     if _cache["data"] is not None and now - _cache["at"] < CACHE_SECONDS:
         return _cache["data"]
-    url = f"https://{ACCOUNT}.blob.core.windows.net/{CONTAINER}/{BLOB}"
+    url = f"https://{ACCOUNT}.blob.core.windows.net/{CONTAINER}/{SERVING_STATE_BLOB}"
     client = BlobClient.from_blob_url(url, credential=DefaultAzureCredential())
     payload = json.loads(client.download_blob().readall())
     payload = normalize_serving(payload)

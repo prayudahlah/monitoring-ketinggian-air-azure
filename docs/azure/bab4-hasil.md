@@ -216,7 +216,7 @@ Jumlah titik yang diuji:
 | Respons JSON | `/dashboard?station_id=11525670&horizon=6&hours=720` |
 | Dashboard desktop | range 30H, metrik `Selection`, model `v6 - Production` |
 | Dashboard mobile | lebar 390 px |
-| Serving JSON | `gold/serving/dashboard.json` dan `metrics.json` |
+| Serving JSON | `gold/serving/serving_state.json` dan `model_metrics.json` |
 
 ### Keterbatasan
 
@@ -288,8 +288,8 @@ Synapse memakai 49,8 vCore-hour dengan tarif efektif $0,1587 per vCore-hour,
 atau sekitar $1,91 per jam untuk pool 3 node Small. Synapse menyumbang sekitar
 79 persen biaya.
 
-Kontrol biaya: Spark auto-pause 15 menit, Container Apps min replica 0, ADF
-trigger `Stopped`, compute ML min 0.
+Kontrol biaya: Spark auto-pause 15 menit, Container Apps min replica 0, trigger
+Synapse berhenti otomatis 11 Desember, compute ML min 0.
 
 Keterbatasan monitoring: budget API bisa tertinggal dari Cost Management
 ($4,26 versus $10,09 pada periode yang sama), belum ada notifikasi forecast,
@@ -308,7 +308,7 @@ belum ada biaya per run di dashboard, dan saldo kredit student dicek manual.
 
 - ACR admin masih aktif.
 - Belum ada private endpoint.
-- ADF belum pernah dijalankan untuk pipeline harian.
+- Pipeline harian dijalankan lewat trigger Synapse, bukan ADF.
 - Belum ada alert freshness, DQ, atau error rate API.
 - Benchmark pipeline formal belum dilakukan.
 

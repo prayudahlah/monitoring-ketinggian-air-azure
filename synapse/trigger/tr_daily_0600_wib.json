@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "type": "ScheduleTrigger",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-12-07T06:00:00",
+        "endTime": "2026-12-11T23:59:59",
+        "timeZone": "SE Asia Standard Time"
+      }
+    },
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "pl_daily_hidrologi_syn",
+          "type": "PipelineReference"
+        },
+        "parameters": {
+          "window_start": "@formatDateTime(addDays(utcNow(), -2), 'yyyy-MM-dd')",
+          "window_end": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+          "predict_days": "7"
+        }
+      }
+    ],
+    "runtimeState": "Stopped"
+  }
+}

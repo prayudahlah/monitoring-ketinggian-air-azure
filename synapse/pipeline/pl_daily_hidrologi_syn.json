@@ -1,6 +1,6 @@
 {
   "properties": {
-    "description": "Ingest, silver, gold, and prediction notebooks.",
+    "description": "Ingest, silver, gold, prediction, and serving publish notebooks.",
     "parameters": {
       "window_start": {
         "type": "String",
@@ -36,6 +36,16 @@
           "sparkPool": {
             "referenceName": "sparksmall",
             "type": "BigDataPoolReference"
+          },
+          "parameters": {
+            "window_start": {
+              "value": "@pipeline().parameters.window_start",
+              "type": "string"
+            },
+            "window_end": {
+              "value": "@pipeline().parameters.window_end",
+              "type": "string"
+            }
           }
         }
       },
@@ -66,6 +76,16 @@
           "sparkPool": {
             "referenceName": "sparksmall",
             "type": "BigDataPoolReference"
+          },
+          "parameters": {
+            "window_start": {
+              "value": "@pipeline().parameters.window_start",
+              "type": "string"
+            },
+            "window_end": {
+              "value": "@pipeline().parameters.window_end",
+              "type": "string"
+            }
           }
         }
       },
@@ -96,6 +116,16 @@
           "sparkPool": {
             "referenceName": "sparksmall",
             "type": "BigDataPoolReference"
+          },
+          "parameters": {
+            "window_start": {
+              "value": "@pipeline().parameters.window_start",
+              "type": "string"
+            },
+            "window_end": {
+              "value": "@pipeline().parameters.window_end",
+              "type": "string"
+            }
           }
         }
       },
@@ -121,6 +151,42 @@
         "typeProperties": {
           "notebook": {
             "referenceName": "04_predict",
+            "type": "NotebookReference"
+          },
+          "sparkPool": {
+            "referenceName": "sparksmall",
+            "type": "BigDataPoolReference"
+          },
+          "parameters": {
+            "predict_days": {
+              "value": "@pipeline().parameters.predict_days",
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "publish_serving",
+        "type": "SynapseNotebook",
+        "dependsOn": [
+          {
+            "activity": "predict",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.04:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 300,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "notebook": {
+            "referenceName": "05_publish_serving",
             "type": "NotebookReference"
           },
           "sparkPool": {

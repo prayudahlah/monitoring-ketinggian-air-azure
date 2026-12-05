@@ -9,10 +9,6 @@
 | Synapse MI | AzureML Data Scientist | ML workspace |
 | Azure ML MI | Storage Blob Data Contributor | Storage account |
 | Azure ML MI | AcrPull | ACR |
-| ADF MI | Storage Blob Data Contributor | Storage account |
-| ADF MI | Contributor + Synapse Administrator | Synapse |
-| ADF MI | AzureML Data Scientist | ML workspace |
-| ADF MI | Key Vault Secrets User | Key Vault |
 | API MI | Storage Blob Data Reader | Container `gold` |
 | API MI | Key Vault Secrets User | Key Vault |
 | API MI | AzureML Data Scientist | ML workspace |
@@ -41,8 +37,8 @@ subscription sendiri.
 
 | Persona | Target Azure role | GitHub |
 |---|---|---|
-| Platform/DevOps | Contributor RG, AcrPush, Monitoring Reader | CODEOWNERS `infra/`, `.github/` |
-| Data engineer | Storage Blob Data Contributor, Synapse Administrator, ADF Contributor | CODEOWNERS `synapse/`, `adf/` |
+| Platform/DevOps | Contributor RG, AcrPush, Monitoring Reader | CODEOWNERS `scripts/`, `.github/` |
+| Data engineer | Storage Blob Data Contributor, Synapse Administrator | CODEOWNERS `synapse/` |
 | ML engineer | AzureML Data Scientist, Storage Blob Data Contributor gold | CODEOWNERS `azureml/` |
 | App developer | Container Apps Contributor, Storage Blob Data Reader gold, Key Vault Secrets User | CODEOWNERS `serving/` |
 

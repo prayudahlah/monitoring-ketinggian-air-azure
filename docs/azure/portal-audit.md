@@ -1,5 +1,9 @@
 # Portal audit - Azure
 
+> **Historis.** Dokumen ini mendokumentasikan arsitektur v0 yang memakai ADF
+> dan Bicep. ADF dan `infra/` sudah dihapus. Untuk arsitektur saat ini, lihat
+> `README.md`, `docs/azure/architecture.md`, dan `docs/azure/runbook.md`.
+
 Untuk AI agent, mulai dari `docs/azure/agent-handover.md`.
 
 Panduan memeriksa isi komponen Azure lewat portal. Semua langkah read-only.

@@ -19,12 +19,12 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 
 | Subbab | Service / artefak | Cara cek | Expected | Status |
 |---|---|---|---|---|
-| A.1 Arsitektur Sistem | ADLS, ADF, Synapse, Azure ML, ACR, Container Apps, Key Vault, Log Analytics, App Insights, Budget | Resource group overview | Semua resource ada | `deployed` |
+| A.1 Arsitektur Sistem | ADLS, Synapse, Azure ML, ACR, Container Apps, Key Vault, Log Analytics, App Insights, Budget | Resource group overview | Semua resource ada | `deployed` |
 | A.2 Komponen dan Fungsi | Tabel resource di `docs/azure/v0.md` | Buka `v0.md` dan resource group | Nama dan fungsi cocok | `deployed` |
-| A.3 Alur Kerja Sistem | `docs/azure/system-flow.md`, ADF, Synapse | Baca flow dan pipeline | Input, proses, output jelas | `defined` |
-| B.1 Struktur flow dan task | ADF `pl_daily_hidrologi` dan Synapse `pl_daily_hidrologi_syn` | ADF Author, Synapse Integrate | ADF punya 4 activity fallback; Synapse punya 4 notebook | `deployed` |
-| B.2 Penjadwalan | Trigger `tr_daily_0600_wib` | ADF Manage > Triggers | Status `Stopped` | `deployed` |
-| B.3 Penanganan kegagalan | Retry, Until status, IfCondition, Fail, metric alert | ADF Author, Azure Monitor | Retry dan alert ada | `deployed` |
+| A.3 Alur Kerja Sistem | `docs/azure/system-flow.md`, Synapse | Baca flow dan pipeline | Input, proses, output jelas | `defined` |
+| B.1 Struktur flow dan task | Synapse `pl_daily_hidrologi_syn` | Synapse Studio > Integrate | Synapse punya 5 activity notebook | `deployed` |
+| B.2 Penjadwalan | Trigger `tr_daily_0600_wib` | Synapse Studio > Integrate > Triggers | Status `Started`, 7-11 Desember | `deployed` |
+| B.3 Penanganan kegagalan | Retry, timeout, monitoring run | Synapse Studio, Azure Monitor | Retry dan monitoring ada | `deployed` |
 | C.1 Sumber Data | USGS 3 stasiun, Open-Meteo | Buka `01_ingest` | Endpoint dan parameter benar | `defined` |
 | C.2 Perolehan Data | Bronze JSON per `ingest_date` | Storage container `bronze` | 379 file, 15 hari | `deployed` |
 | C.3 Pembersihan dan Pengolahan | `02_silver` dan `03_gold` | Buka notebook | Schema, dedup, DQ, Delta terlihat | `defined` |
@@ -38,7 +38,7 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 | E.3 MLOps | Managed MLflow dan registry | ML Studio Environments, Models | Environment v3 ada, 9 model smoke | `deployed` |
 | E.4 CI/CD | GitHub Actions OIDC | Tab Actions | Test success, CD skipped | `deployed` |
 | E.5 Keamanan dan Biaya | MI, RBAC, Key Vault, budget, alert | IAM, Key Vault, Budget | Role, secret, alert, budget ada | `deployed` |
-| F.1 Sumber Daya Azure | `eastasia`, SKU, compute | Portal dan Bicep | Region dan SKU sesuai | `deployed` |
+| F.1 Sumber Daya Azure | `eastasia`, SKU, compute | Portal | Region dan SKU sesuai | `deployed` |
 | F.2 Parameter dan Kuota | Env var, parameter notebook, kuota | `docs/azure/system-flow.md` | Parameter terdokumentasi | `defined` |
 
 ## Cara cek per kelompok
@@ -51,10 +51,9 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 
 ### Orkestrasi
 
-- ADF Studio > Author > `pl_daily_hidrologi`.
 - Synapse Studio > Integrate > `pl_daily_hidrologi_syn`.
-- ADF Studio > Manage > Triggers > `tr_daily_0600_wib`.
-- Azure Monitor > Alerts > `alert-adf-pipeline-failed`.
+- Synapse Studio > Integrate > Triggers > `tr_daily_0600_wib`.
+- Azure Monitor > Alerts (opsional, log alert Synapse).
 
 ### Data
 
@@ -79,7 +78,7 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 
 ### Konfigurasi
 
-- Bicep di `infra/bicep/`.
+- Tidak ada Bicep; resource dikelola manual di Azure.
 - Environment variable di `azureml/train_job.yml` dan Container Apps.
 - Region dan SKU di `docs/azure/v0.md`.
 
@@ -88,19 +87,17 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 | Subbab | Bukti |
 |---|---|
 | A | Screenshot resource group dan diagram |
-| B | Screenshot ADF canvas, Synapse pipeline, trigger Stopped |
+| B | Screenshot Synapse pipeline dan trigger Started |
 | C | Screenshot container berisi data smoke dan notebook silver/gold |
 | D | Screenshot environment, compute, dan konfigurasi training |
 | E | Screenshot API health, dashboard, IAM, budget, CI |
-| F | Screenshot resource group dan Bicep |
+| F | Screenshot resource group |
 
 ## Catatan
 
-- ADF memakai fallback Web Activity + polling. Activity notebook langsung
-  belum berhasil.
 - Smoke run 2026-11-24 membuktikan alur data, training, dan prediksi berjalan.
   Rincian dan kendala ada di `docs/azure/system-flow.md`.
-- ADF fallback belum dijalankan. Trigger tetap `Stopped`.
+- Trigger Synapse `Started` pada 7-11 Desember 2026.
 - API dan dashboard masih placeholder.
 - Smoke test tidak boleh dipakai sebagai hasil penelitian.
 - Jika dokumen berbeda dengan Azure, verifikasi ke resource dan kode.
