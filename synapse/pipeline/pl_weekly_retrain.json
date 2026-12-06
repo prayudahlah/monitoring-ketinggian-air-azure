@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "description": "Weekly retrain of the LightGBM v3 training job on Azure ML.",
+    "parameters": {},
+    "activities": [
+      {
+        "name": "retrain",
+        "type": "SynapseNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.04:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 300,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "notebook": {
+            "referenceName": "06_retrain",
+            "type": "NotebookReference"
+          },
+          "sparkPool": {
+            "referenceName": "sparksmall",
+            "type": "BigDataPoolReference"
+          }
+        }
+      }
+    ]
+  }
+}

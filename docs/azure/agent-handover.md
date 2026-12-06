@@ -112,7 +112,7 @@ Jangan lakukan ini tanpa izin manusia:
 - Menjalankan CD atau update Container Apps.
 - Menghapus resource atau role assignment.
 
-Trigger `tr_daily_0600_wib` harus tetap `Stopped`.
+Trigger `tr_daily_0600_wib` harus tetap `Stopped`, kecuali pada jendela demo 7 sampai 11 Desember 2026. Pada jendela tersebut `scripts/deploy_synapse.py` men-start kedua trigger, yaitu `tr_daily_0600_wib` (harian 06.00 WIB) dan `tr_weekly_sunday_0700_wib` (Minggu 07.00 WIB, hanya aktif sampai 11 Desember). Deploy harus selesai sebelum Minggu 6 Desember 2026 pukul 07.00 WIB agar eksekusi mingguan pertama retrain tercatat, karena jendela 7 sampai 11 Desember tidak memuat hari Minggu. Setelah 11 Desember, kedua trigger tidak akan terbakar lagi karena endTime.
 
 ## 7. Verifikasi read-only
 

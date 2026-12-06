@@ -19,8 +19,10 @@ NOTEBOOKS = [
     "03_gold",
     "04_predict",
     "05_publish_serving",
+    "06_retrain",
 ]
-TRIGGER = "tr_daily_0600_wib"
+PIPELINES = ["pl_daily_hidrologi_syn", "pl_weekly_retrain"]
+TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_sunday_0700_wib"]
 
 
 def run(*args: str) -> str:
@@ -49,25 +51,26 @@ def deploy_notebooks() -> None:
 
 
 def deploy_pipeline() -> None:
-    pipeline = ROOT / "synapse/pipeline/pl_daily_hidrologi_syn.json"
-    print("pipeline: pl_daily_hidrologi_syn")
-    run(
-        "az", "synapse", "pipeline", "create",
-        "--workspace-name", SYNAPSE,
-        "--name", "pl_daily_hidrologi_syn",
-        "--file", f"@{pipeline}",
-        "--output", "none",
-    )
+    for name in PIPELINES:
+        path = ROOT / "synapse/pipeline" / f"{name}.json"
+        print(f"pipeline: {name}")
+        run(
+            "az", "synapse", "pipeline", "create",
+            "--workspace-name", SYNAPSE,
+            "--name", name,
+            "--file", f"@{path}",
+            "--output", "none",
+        )
 
 
-def deploy_trigger() -> None:
-    trigger = ROOT / "synapse/trigger" / f"{TRIGGER}.json"
-    print(f"trigger: {TRIGGER}")
+def deploy_trigger(name: str) -> None:
+    trigger = ROOT / "synapse/trigger" / f"{name}.json"
+    print(f"trigger: {name}")
     try:
         run(
             "az", "synapse", "trigger", "create",
             "--workspace-name", SYNAPSE,
-            "--name", TRIGGER,
+            "--name", name,
             "--file", f"@{trigger}",
             "--output", "none",
         )
@@ -78,13 +81,13 @@ def deploy_trigger() -> None:
         run(
             "az", "synapse", "trigger", "stop",
             "--workspace-name", SYNAPSE,
-            "--name", TRIGGER,
+            "--name", name,
             "--output", "none",
         )
         run(
             "az", "synapse", "trigger", "create",
             "--workspace-name", SYNAPSE,
-            "--name", TRIGGER,
+            "--name", name,
             "--file", f"@{trigger}",
             "--output", "none",
         )
@@ -93,7 +96,7 @@ def deploy_trigger() -> None:
         run(
             "az", "synapse", "trigger", "start",
             "--workspace-name", SYNAPSE,
-            "--name", TRIGGER,
+            "--name", name,
             "--output", "none",
         )
     except RuntimeError as exc:
@@ -104,8 +107,9 @@ def deploy_trigger() -> None:
 def main() -> int:
     deploy_notebooks()
     deploy_pipeline()
-    deploy_trigger()
-    print("synapse artifacts deployed; trigger started")
+    for name in TRIGGERS:
+        deploy_trigger(name)
+    print("synapse artifacts deployed; triggers started")
     return 0
 
 
