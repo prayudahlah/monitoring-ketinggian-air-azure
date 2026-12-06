@@ -22,7 +22,7 @@ NOTEBOOKS = [
     "06_retrain",
 ]
 PIPELINES = ["pl_daily_hidrologi_syn", "pl_weekly_retrain"]
-TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_sunday_0700_wib"]
+TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_monday_0700_wib"]
 
 
 def run(*args: str) -> str:
