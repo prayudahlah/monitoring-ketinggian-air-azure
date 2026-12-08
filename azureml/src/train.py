@@ -56,7 +56,12 @@ from schema import (
     STATIONS,
     TARGET_COLS,
 )
-from slot_data import MIN_SLOT_TRAIN_ROWS, chronological_split, slot_frame
+from slot_data import (
+    MIN_SLOT_TRAIN_ROWS,
+    chronological_split,
+    resolve_dataset_version,
+    slot_frame,
+)
 
 PROMOTED_STAGE = "Production"
 DEFAULT_MIN_ROWS = 2_000
@@ -481,10 +486,7 @@ def main() -> int:
             f"protocol {protocol.version} needs {min_rows}"
         )
 
-    versions = frame["dataset_version"].dropna().unique()
-    if len(versions) != 1:
-        raise RuntimeError(f"mixed dataset_version values: {list(versions)[:5]}")
-    dataset_version = str(versions[0])
+    dataset_version = resolve_dataset_version(frame)
     snapshot_id = _snapshot_id(frame, protocol, dataset_version)
     model_version = datetime.now(UTC).strftime("m-%Y%m%dT%H%M%SZ")
     export_dir = args.export_dir
