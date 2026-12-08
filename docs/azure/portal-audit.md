@@ -249,7 +249,7 @@ Storage account `sthidrogkiq7v7oc3lns`, filesystem `gold`.
 
 **Jobs > Schedules > `weekly_retrain_tuesday_1400_wib`**
 
-- Trigger: recurrence mingguan, Selasa 14.00 `SE Asia Standard Time`
+- Trigger: recurrence mingguan, Selasa 16.00 `SE Asia Standard Time`
 - Job: pipeline `hydrology-lightgbm-weekly-retrain`
 - Aktif hanya 7-11 Desember 2026; setelah itu `is_enabled` tetap ada tetapi
   `end_time` sudah lewat sehingga tidak ada job baru.
