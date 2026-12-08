@@ -85,10 +85,12 @@ def remove_legacy_trigger(name: str) -> None:
             or "could not be found" in message
         ):
             return
+        # Synapse returns a generic 400 when the trigger is already stopped.
         if (
             "not started" not in message
             and "not running" not in message
             and "stopped" not in message
+            and "bad request" not in message
         ):
             raise
 
