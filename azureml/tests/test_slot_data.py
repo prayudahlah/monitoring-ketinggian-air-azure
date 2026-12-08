@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import pandas as pd
-from slot_data import chronological_split, slot_frame
+import pytest
+from slot_data import chronological_split, resolve_dataset_version, slot_frame
 
 TARGET = "stage_h1"
 
@@ -50,3 +51,13 @@ def test_chronological_split_skips_small_frames() -> None:
     inner, holdout = chronological_split(frame, min_rows=200)
     assert holdout is None
     assert len(inner) == 2
+
+
+def test_resolve_dataset_version_joins_incremental_writes() -> None:
+    frame = pd.DataFrame({"dataset_version": ["g1-b", None, "g1-a", "g1-b"]})
+    assert resolve_dataset_version(frame) == "g1-a+g1-b"
+
+
+def test_resolve_dataset_version_rejects_missing() -> None:
+    with pytest.raises(RuntimeError):
+        resolve_dataset_version(pd.DataFrame({"dataset_version": [None]}))

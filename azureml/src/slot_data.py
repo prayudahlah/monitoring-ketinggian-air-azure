@@ -1,7 +1,7 @@
-"""Pure data helpers for per-slot training.
+"""Pure data helpers for training.
 
-Kept separate from train.py so the target filtering and the chronological
-split can be tested without MLflow, LightGBM, or Azure.
+Kept separate from train.py so the target filtering, the chronological split,
+and the dataset label can be tested without MLflow, LightGBM, or Azure.
 """
 
 from __future__ import annotations
@@ -10,6 +10,19 @@ import pandas as pd
 
 MIN_SLOT_TRAIN_ROWS = 200
 INNER_VALIDATION_FRACTION = 0.1
+
+
+def resolve_dataset_version(frame: pd.DataFrame) -> str:
+    """Label the training snapshot when gold writes span several versions.
+
+    Gold is built incrementally: each run stamps only its own window, so the
+    cumulative table keeps one dataset_version per write. Training reads all
+    of them and the content hash still identifies the exact snapshot.
+    """
+    versions = sorted(frame["dataset_version"].dropna().astype(str).unique())
+    if not versions:
+        raise RuntimeError("gold features has no dataset_version values")
+    return "+".join(versions)
 
 
 def slot_frame(

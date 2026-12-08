@@ -114,7 +114,7 @@ az ml schedule disable --name weekly_retrain_tuesday_1400_wib \
 ```
 
 Ingest berjalan harian pukul 13.00 WIB. Retrain berjalan setiap Selasa pukul
-16.00 WIB, tiga jam setelah ingest, agar memakai gold hari itu. Untuk memicu
+17.00 WIB, empat jam setelah ingest, agar memakai gold hari itu. Untuk memicu
 retrain sekali di luar jadwal:
 
 ```bash
