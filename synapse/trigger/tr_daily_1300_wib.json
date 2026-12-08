@@ -5,7 +5,7 @@
       "recurrence": {
         "frequency": "Day",
         "interval": 1,
-        "startTime": "2026-12-07T06:00:00",
+        "startTime": "2026-12-08T13:00:00",
         "endTime": "2026-12-11T23:59:59",
         "timeZone": "SE Asia Standard Time"
       }
@@ -17,8 +17,8 @@
           "type": "PipelineReference"
         },
         "parameters": {
-          "window_start": "@formatDateTime(addDays(utcNow(), -2), 'yyyy-MM-dd')",
-          "window_end": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+          "window_start": "@formatDateTime(addDays(convertFromUtc(utcNow(), 'SE Asia Standard Time'), -3), 'yyyy-MM-dd')",
+          "window_end": "@formatDateTime(addDays(convertFromUtc(utcNow(), 'SE Asia Standard Time'), -1), 'yyyy-MM-dd')",
           "predict_days": "7"
         }
       }

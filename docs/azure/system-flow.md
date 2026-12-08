@@ -9,7 +9,7 @@ Artefak Synapse, Azure ML, dan serving dapat di-deploy dari repo ini.
 flowchart LR
     USGS[USGS NWIS] --> TRG
     OM[Open-Meteo] --> TRG
-    TRG[Synapse trigger<br/>tr_daily_0600_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
+    TRG[Synapse trigger<br/>tr_daily_1300_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
     SYN --> I[01_ingest]
     I --> BZ[(Bronze<br/>ADLS)]
     BZ --> S[02_silver]
@@ -17,6 +17,7 @@ flowchart LR
     SV --> G[03_gold]
     G --> GO[(Gold Delta)]
     GO --> ML[Azure ML training]
+    MS[Azure ML schedule<br/>weekly retrain] --> ML
     ML --> MLF[Managed MLflow]
     MLF --> P[04_predict]
     P --> PD[(Predictions Delta)]
@@ -93,22 +94,30 @@ dari pipeline menimpa default. Code cell tidak meng-assign ulang default.
 ## Orkestrasi
 
 ```text
-Synapse trigger tr_daily_0600_wib
+Synapse trigger tr_daily_1300_wib
   -> Synapse pipeline pl_daily_hidrologi_syn
        ingest_bronze
        transform_silver
        build_gold
        predict
        publish_serving
+
+Azure ML schedule weekly_retrain_tuesday_1400_wib
+  -> Azure ML pipeline hydrology-lightgbm-weekly-retrain
+       retrain (command job)
 ```
 
-- Trigger berjalan harian pukul 06:00 Jakarta.
+- Trigger ingest berjalan harian pukul 13:00 Jakarta.
+- Schedule retrain berjalan setiap Selasa pukul 14:00 Jakarta, satu jam setelah
+  ingest agar memakai gold hari itu.
 - Retry dan timeout ada di setiap activity.
 - `publish_serving` hanya berjalan kalau `predict` sukses.
 
 ## Training
 
-- Azure ML command job.
+- Azure ML command job, dibungkus pipeline satu langkah untuk schedule.
+- Schedule `weekly_retrain_tuesday_1400_wib` dibuat dari
+  `azureml/schedule_retrain.yml`; pipeline-nya `azureml/pipeline_retrain.yml`.
 - Environment `hydrology-training:v1`.
 - Image `acrhidrogkiq7v7oc3lns.azurecr.io/training:v1`.
 - Input gold lewat datastore `adls_gold`.
