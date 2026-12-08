@@ -7,15 +7,15 @@ import yaml
 AZUREML = Path(__file__).resolve().parents[1]
 
 
-def test_retrain_schedule_runs_tuesday_1600_wib() -> None:
+def test_retrain_schedule_runs_tuesday_1700_wib() -> None:
     schedule = yaml.safe_load((AZUREML / "schedule_retrain.yml").read_text(encoding="utf-8"))
     trigger = schedule["trigger"]
     assert trigger["type"] == "recurrence"
     assert trigger["frequency"] == "week"
     assert trigger["schedule"]["week_days"] == ["tuesday"]
-    assert trigger["schedule"]["hours"] == [16]
+    assert trigger["schedule"]["hours"] == [17]
     assert trigger["schedule"]["minutes"] == [0]
-    assert trigger["start_time"] == "2026-12-07T16:00:00"
+    assert trigger["start_time"] == "2026-12-07T17:00:00"
     assert trigger["time_zone"] == "SE Asia Standard Time"
     assert trigger["end_time"] == "2026-12-11T23:59:59"
     assert schedule["create_job"] == "./pipeline_retrain.yml"

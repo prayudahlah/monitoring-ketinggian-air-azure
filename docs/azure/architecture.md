@@ -36,7 +36,7 @@ Alur:
 3. `02_silver` membersihkan, DQ, quarantine, menulis silver Delta.
 4. `03_gold` membentuk hourly, fitur, target, dataset version.
 5. Azure ML melatih 9 model LightGBM, mencatat metrik dan model ke MLflow.
-   Retrain mingguan dipicu schedule Azure ML setiap Selasa 16.00 WIB.
+   Retrain mingguan dipicu schedule Azure ML setiap Selasa 17.00 WIB.
 6. `04_predict` memuat champion dan menulis predictions Delta.
 7. `05_publish_serving` menulis `serving_state.json` dan `model_metrics.json`.
 8. Container Apps menyajikan API dan dashboard.

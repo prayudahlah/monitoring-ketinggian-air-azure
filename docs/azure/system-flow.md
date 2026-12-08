@@ -108,7 +108,7 @@ Azure ML schedule weekly_retrain_tuesday_1400_wib
 ```
 
 - Trigger ingest berjalan harian pukul 13:00 Jakarta.
-- Schedule retrain berjalan setiap Selasa pukul 16:00 Jakarta, tiga jam setelah
+- Schedule retrain berjalan setiap Selasa pukul 17:00 Jakarta, empat jam setelah
   ingest agar memakai gold hari itu.
 - Retry dan timeout ada di setiap activity.
 - `publish_serving` hanya berjalan kalau `predict` sukses.
