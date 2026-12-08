@@ -5,15 +5,15 @@
       "recurrence": {
         "frequency": "Week",
         "interval": 1,
-        "startTime": "2026-12-06T07:00:00",
+        "startTime": "2026-12-08T14:00:00",
         "endTime": "2026-12-11T23:59:59",
         "timeZone": "SE Asia Standard Time",
         "schedule": {
           "weekDays": [
-            "Monday"
+            "Tuesday"
           ],
           "hours": [
-            7
+            14
           ],
           "minutes": [
             0

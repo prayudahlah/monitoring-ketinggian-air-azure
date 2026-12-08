@@ -4,7 +4,7 @@
 flowchart LR
     USGS[USGS NWIS] --> ING[01_ingest]
     OM[Open-Meteo] --> ING
-    TRG[Synapse trigger<br/>tr_daily_0600_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
+    TRG[Synapse trigger<br/>tr_daily_1300_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
     SYN --> ING
     ING --> BZ[(Bronze ADLS)]
     BZ --> SL[02_silver]

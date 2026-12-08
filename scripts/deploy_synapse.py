@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploy Synapse notebooks, the daily pipeline, and the schedule trigger.
+"""Deploy Synapse notebooks, the pipelines, and the schedule triggers.
 
 No notebook is executed. This is an artifact deployment only.
 """
@@ -22,7 +22,8 @@ NOTEBOOKS = [
     "06_retrain",
 ]
 PIPELINES = ["pl_daily_hidrologi_syn", "pl_weekly_retrain"]
-TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_monday_0700_wib"]
+TRIGGERS = ["tr_daily_1300_wib", "tr_weekly_tuesday_1400_wib"]
+LEGACY_TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_monday_0700_wib"]
 
 
 def run(*args: str) -> str:
@@ -61,6 +62,50 @@ def deploy_pipeline() -> None:
             "--file", f"@{path}",
             "--output", "none",
         )
+
+
+def remove_legacy_trigger(name: str) -> None:
+    print(f"legacy trigger: {name}")
+    try:
+        run(
+            "az", "synapse", "trigger", "stop",
+            "--workspace-name", SYNAPSE,
+            "--name", name,
+            "--output", "none",
+        )
+    except RuntimeError as exc:
+        message = str(exc).lower()
+        if (
+            "not found" in message
+            or "notfound" in message
+            or "does not exist" in message
+            or "could not be found" in message
+        ):
+            return
+        if (
+            "not started" not in message
+            and "not running" not in message
+            and "stopped" not in message
+        ):
+            raise
+
+    try:
+        run(
+            "az", "synapse", "trigger", "delete",
+            "--workspace-name", SYNAPSE,
+            "--name", name,
+            "--yes",
+            "--output", "none",
+        )
+    except RuntimeError as exc:
+        message = str(exc).lower()
+        if (
+            "not found" not in message
+            and "notfound" not in message
+            and "does not exist" not in message
+            and "could not be found" not in message
+        ):
+            raise
 
 
 def deploy_trigger(name: str) -> None:
@@ -107,6 +152,8 @@ def deploy_trigger(name: str) -> None:
 def main() -> int:
     deploy_notebooks()
     deploy_pipeline()
+    for name in LEGACY_TRIGGERS:
+        remove_legacy_trigger(name)
     for name in TRIGGERS:
         deploy_trigger(name)
     print("synapse artifacts deployed; triggers started")

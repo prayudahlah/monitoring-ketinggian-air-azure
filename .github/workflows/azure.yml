@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       deploy_synapse:
-        description: Deploy Synapse notebooks, pipeline, and trigger
+        description: Deploy Synapse notebooks, pipelines, and triggers
         type: boolean
         default: false
       build_training:

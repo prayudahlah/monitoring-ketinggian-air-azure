@@ -9,7 +9,7 @@ Artefak Synapse, Azure ML, dan serving dapat di-deploy dari repo ini.
 flowchart LR
     USGS[USGS NWIS] --> TRG
     OM[Open-Meteo] --> TRG
-    TRG[Synapse trigger<br/>tr_daily_0600_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
+    TRG[Synapse trigger<br/>tr_daily_1300_wib] --> SYN[Synapse pipeline<br/>pl_daily_hidrologi_syn]
     SYN --> I[01_ingest]
     I --> BZ[(Bronze<br/>ADLS)]
     BZ --> S[02_silver]
@@ -93,16 +93,22 @@ dari pipeline menimpa default. Code cell tidak meng-assign ulang default.
 ## Orkestrasi
 
 ```text
-Synapse trigger tr_daily_0600_wib
+Synapse trigger tr_daily_1300_wib
   -> Synapse pipeline pl_daily_hidrologi_syn
        ingest_bronze
        transform_silver
        build_gold
        predict
        publish_serving
+
+Synapse trigger tr_weekly_tuesday_1400_wib
+  -> Synapse pipeline pl_weekly_retrain
+       retrain
 ```
 
-- Trigger berjalan harian pukul 06:00 Jakarta.
+- Trigger ingest berjalan harian pukul 13:00 Jakarta.
+- Trigger retrain berjalan setiap Selasa pukul 14:00 Jakarta, satu jam setelah
+  ingest agar memakai gold hari itu.
 - Retry dan timeout ada di setiap activity.
 - `publish_serving` hanya berjalan kalau `predict` sukses.
 

@@ -204,7 +204,7 @@ resource ID mengarah ke `syn-hidrologi-v0`.
 
 **Manage > Triggers**
 
-`tr_daily_0600_wib` harus **Stopped**.
+`tr_daily_1300_wib` dan `tr_weekly_tuesday_1400_wib` harus **Stopped**.
 
 Jangan klik Trigger now atau Debug.
 

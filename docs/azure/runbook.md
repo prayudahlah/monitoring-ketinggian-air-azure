@@ -11,14 +11,19 @@ az ml environment create --file azureml/environment.yml \
   --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
 ```
 
-`deploy_synapse.py` mengunggah `01_ingest` sampai `05_publish_serving`,
-pipeline harian, dan trigger `tr_daily_0600_wib`, lalu men-start trigger.
+`deploy_synapse.py` mengunggah `01_ingest` sampai `06_retrain`, pipeline
+harian dan retrain, lalu men-start `tr_daily_1300_wib` dan
+`tr_weekly_tuesday_1400_wib`. Trigger lama `tr_daily_0600_wib` dan
+`tr_weekly_monday_0700_wib` dihapus otomatis bila masih ada.
 
 ## Gate 0 - preflight
 
 ```bash
 az synapse trigger show --workspace-name syn-hidrologi-v0 \
-  --name tr_daily_0600_wib --query "properties.runtimeState" -o tsv
+  --name tr_daily_1300_wib --query "properties.runtimeState" -o tsv
+
+az synapse trigger show --workspace-name syn-hidrologi-v0 \
+  --name tr_weekly_tuesday_1400_wib --query "properties.runtimeState" -o tsv
 
 az synapse spark pool show --workspace-name syn-hidrologi-v0 \
   --resource-group rg-hidrologi-v0 --name sparksmall -o json
@@ -86,15 +91,24 @@ harus punya `metrics` yang tidak null.
 
 ```bash
 az synapse trigger start --workspace-name syn-hidrologi-v0 \
-  --name tr_daily_0600_wib
+  --name tr_daily_1300_wib
+
+az synapse trigger start --workspace-name syn-hidrologi-v0 \
+  --name tr_weekly_tuesday_1400_wib
 ```
 
 Stop darurat:
 
 ```bash
 az synapse trigger stop --workspace-name syn-hidrologi-v0 \
-  --name tr_daily_0600_wib
+  --name tr_daily_1300_wib
+
+az synapse trigger stop --workspace-name syn-hidrologi-v0 \
+  --name tr_weekly_tuesday_1400_wib
 ```
+
+Ingest berjalan harian pukul 13.00 WIB. Retrain berjalan setiap Selasa pukul
+14.00 WIB, satu jam setelah ingest, agar memakai gold hari itu.
 
 Container Apps sudah `minReplicas: 0`. Tidak perlu stop manual.
 
