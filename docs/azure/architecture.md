@@ -12,6 +12,7 @@ flowchart LR
     SV --> GD[03_gold]
     GD --> GO[(Gold Delta)]
     GO --> ML[Azure ML training]
+    MS[Azure ML schedule<br/>weekly retrain] --> ML
     ML --> MLF[Managed MLflow]
     MLF --> PR[04_predict]
     PR --> PD[(Predictions Delta)]
@@ -35,6 +36,7 @@ Alur:
 3. `02_silver` membersihkan, DQ, quarantine, menulis silver Delta.
 4. `03_gold` membentuk hourly, fitur, target, dataset version.
 5. Azure ML melatih 9 model LightGBM, mencatat metrik dan model ke MLflow.
+   Retrain mingguan dipicu schedule Azure ML setiap Selasa 14.00 WIB.
 6. `04_predict` memuat champion dan menulis predictions Delta.
 7. `05_publish_serving` menulis `serving_state.json` dan `model_metrics.json`.
 8. Container Apps menyajikan API dan dashboard.

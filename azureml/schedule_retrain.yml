@@ -1,0 +1,18 @@
+$schema: https://azuremlschemas.azureedge.net/latest/schedule.schema.json
+name: weekly_retrain_tuesday_1400_wib
+display_name: Weekly retrain Tuesday 14:00 WIB
+description: Retrain the LightGBM v3 models every Tuesday at 14:00 Jakarta time.
+
+trigger:
+  type: recurrence
+  frequency: week
+  interval: 1
+  schedule:
+    week_days: [tuesday]
+    hours: [14]
+    minutes: [0]
+  start_time: "2026-12-08T14:00:00"
+  end_time: "2026-12-11T23:59:59"
+  time_zone: "SE Asia Standard Time"
+
+create_job: ./pipeline_retrain.yml

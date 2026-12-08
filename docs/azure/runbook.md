@@ -6,15 +6,19 @@ Jangan jalankan pipeline sebelum sample dan budget disetujui.
 
 ```bash
 python scripts/deploy_synapse.py
+python scripts/deploy_ml_schedule.py
 ./scripts/build_training.sh v1
 az ml environment create --file azureml/environment.yml \
   --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
 ```
 
-`deploy_synapse.py` mengunggah `01_ingest` sampai `06_retrain`, pipeline
-harian dan retrain, lalu men-start `tr_daily_1300_wib` dan
-`tr_weekly_tuesday_1400_wib`. Trigger lama `tr_daily_0600_wib` dan
-`tr_weekly_monday_0700_wib` dihapus otomatis bila masih ada.
+`deploy_synapse.py` mengunggah `01_ingest` sampai `05_publish_serving`,
+pipeline harian, lalu men-start `tr_daily_1300_wib`. Trigger lama
+`tr_daily_0600_wib`, `tr_weekly_monday_0700_wib`, dan
+`tr_weekly_tuesday_1400_wib` dihapus otomatis bila masih ada.
+
+`deploy_ml_schedule.py` membuat atau memperbarui schedule
+`weekly_retrain_tuesday_1400_wib` di Azure ML.
 
 ## Gate 0 - preflight
 
@@ -22,8 +26,9 @@ harian dan retrain, lalu men-start `tr_daily_1300_wib` dan
 az synapse trigger show --workspace-name syn-hidrologi-v0 \
   --name tr_daily_1300_wib --query "properties.runtimeState" -o tsv
 
-az synapse trigger show --workspace-name syn-hidrologi-v0 \
-  --name tr_weekly_tuesday_1400_wib --query "properties.runtimeState" -o tsv
+az ml schedule show --name weekly_retrain_tuesday_1400_wib \
+  --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0 \
+  --query "{enabled:is_enabled,trigger:trigger}" -o json
 
 az synapse spark pool show --workspace-name syn-hidrologi-v0 \
   --resource-group rg-hidrologi-v0 --name sparksmall -o json
@@ -32,7 +37,8 @@ az ml compute show -g rg-hidrologi-v0 -w mlw-hidrologi-v0 \
   -n cpu-cluster --query "{min:min_instances,max:max_instances}" -o json
 ```
 
-Trigger boleh `Started` hanya selama jendela demo. Compute harus `0/2`.
+Trigger dan schedule boleh aktif hanya selama jendela demo. Compute harus
+`0/2`.
 
 ## Gate 1 - sample Synapse
 
@@ -93,8 +99,8 @@ harus punya `metrics` yang tidak null.
 az synapse trigger start --workspace-name syn-hidrologi-v0 \
   --name tr_daily_1300_wib
 
-az synapse trigger start --workspace-name syn-hidrologi-v0 \
-  --name tr_weekly_tuesday_1400_wib
+az ml schedule enable --name weekly_retrain_tuesday_1400_wib \
+  --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
 ```
 
 Stop darurat:
@@ -103,12 +109,18 @@ Stop darurat:
 az synapse trigger stop --workspace-name syn-hidrologi-v0 \
   --name tr_daily_1300_wib
 
-az synapse trigger stop --workspace-name syn-hidrologi-v0 \
-  --name tr_weekly_tuesday_1400_wib
+az ml schedule disable --name weekly_retrain_tuesday_1400_wib \
+  --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
 ```
 
 Ingest berjalan harian pukul 13.00 WIB. Retrain berjalan setiap Selasa pukul
-14.00 WIB, satu jam setelah ingest, agar memakai gold hari itu.
+14.00 WIB, satu jam setelah ingest, agar memakai gold hari itu. Untuk memicu
+retrain sekali di luar jadwal:
+
+```bash
+az ml schedule trigger --name weekly_retrain_tuesday_1400_wib \
+  --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0
+```
 
 Container Apps sudah `minReplicas: 0`. Tidak perlu stop manual.
 
@@ -131,7 +143,7 @@ Container Apps sudah `minReplicas: 0`. Tidak perlu stop manual.
 | `test` | Lint, pytest, frontend build |
 | `build-images` | Build dan push image api, web, training |
 | `deploy-serving` | Update Container Apps dan smoke test |
-| `deploy-synapse` | Upload notebook, pipeline, dan trigger |
+| `deploy-synapse` | Upload notebook, pipeline, trigger, dan schedule Azure ML |
 
 Infrastruktur tidak dikelola CI/CD. Perubahan resource dilakukan manual di
 Azure.

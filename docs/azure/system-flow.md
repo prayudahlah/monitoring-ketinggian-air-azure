@@ -17,6 +17,7 @@ flowchart LR
     SV --> G[03_gold]
     G --> GO[(Gold Delta)]
     GO --> ML[Azure ML training]
+    MS[Azure ML schedule<br/>weekly retrain] --> ML
     ML --> MLF[Managed MLflow]
     MLF --> P[04_predict]
     P --> PD[(Predictions Delta)]
@@ -101,20 +102,22 @@ Synapse trigger tr_daily_1300_wib
        predict
        publish_serving
 
-Synapse trigger tr_weekly_tuesday_1400_wib
-  -> Synapse pipeline pl_weekly_retrain
-       retrain
+Azure ML schedule weekly_retrain_tuesday_1400_wib
+  -> Azure ML pipeline hydrology-lightgbm-weekly-retrain
+       retrain (command job)
 ```
 
 - Trigger ingest berjalan harian pukul 13:00 Jakarta.
-- Trigger retrain berjalan setiap Selasa pukul 14:00 Jakarta, satu jam setelah
+- Schedule retrain berjalan setiap Selasa pukul 14:00 Jakarta, satu jam setelah
   ingest agar memakai gold hari itu.
 - Retry dan timeout ada di setiap activity.
 - `publish_serving` hanya berjalan kalau `predict` sukses.
 
 ## Training
 
-- Azure ML command job.
+- Azure ML command job, dibungkus pipeline satu langkah untuk schedule.
+- Schedule `weekly_retrain_tuesday_1400_wib` dibuat dari
+  `azureml/schedule_retrain.yml`; pipeline-nya `azureml/pipeline_retrain.yml`.
 - Environment `hydrology-training:v1`.
 - Image `acrhidrogkiq7v7oc3lns.azurecr.io/training:v1`.
 - Input gold lewat datastore `adls_gold`.

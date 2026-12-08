@@ -14,6 +14,7 @@ Synapse
 
 Azure ML
   LightGBM training + managed MLflow
+  schedule -> weekly retrain
 
 Container Apps
   FastAPI + React, minReplicas 0
@@ -56,8 +57,8 @@ values are demonstration data, not research results.
 ## Implementation
 
 Synapse notebooks contain the transformations directly. Training runs as an
-Azure ML command job. ADF is no longer used; the schedule lives in the Synapse
-trigger.
+Azure ML command job. ADF is no longer used; the daily ingest schedule lives in
+the Synapse trigger and the weekly retrain schedule lives in Azure ML.
 
 ## Current status
 
@@ -65,9 +66,9 @@ trigger.
 - `05_publish_serving` is step 5 of the daily pipeline.
 - Serving blobs: `gold/serving/serving_state.json` and
   `gold/serving/model_metrics.json`.
-- Trigger `tr_daily_1300_wib` runs daily at 13:00 Jakarta, and
-  `tr_weekly_tuesday_1400_wib` retrains every Tuesday at 14:00 Jakarta,
-  7-11 December 2026.
+- Trigger `tr_daily_1300_wib` runs daily at 13:00 Jakarta, and the Azure ML
+  schedule `weekly_retrain_tuesday_1400_wib` retrains every Tuesday at 14:00
+  Jakarta, 7-11 December 2026.
 - Container Apps API and dashboard run with `minReplicas: 0`.
 - Infrastructure is managed manually in Azure; there is no Bicep in this
   repository.
@@ -77,6 +78,7 @@ trigger.
 
 ```bash
 python scripts/deploy_synapse.py
+python scripts/deploy_ml_schedule.py
 ./scripts/build_training.sh v1
 az ml environment create --file azureml/environment.yml \
   --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0

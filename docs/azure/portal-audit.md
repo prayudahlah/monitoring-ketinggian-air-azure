@@ -204,7 +204,8 @@ resource ID mengarah ke `syn-hidrologi-v0`.
 
 **Manage > Triggers**
 
-`tr_daily_1300_wib` dan `tr_weekly_tuesday_1400_wib` harus **Stopped**.
+`tr_daily_1300_wib` harus **Stopped**. Retrain tidak lagi memakai trigger
+Synapse; jadwalnya ada di Azure ML.
 
 Jangan klik Trigger now atau Debug.
 
@@ -243,6 +244,15 @@ Storage account `sthidrogkiq7v7oc3lns`, filesystem `gold`.
 
 - **Jobs**: ada smoke job `khaki_guava_h2h0qlfv6x`
 - **Models**: ada 9 model `hydrology-*`
+
+### Schedules
+
+**Jobs > Schedules > `weekly_retrain_tuesday_1400_wib`**
+
+- Trigger: recurrence mingguan, Selasa 14.00 `SE Asia Standard Time`
+- Job: pipeline `hydrology-lightgbm-weekly-retrain`
+- Aktif hanya 7-11 Desember 2026; setelah itu `is_enabled` tetap ada tetapi
+  `end_time` sudah lewat sehingga tidak ada job baru.
 
 ### MLflow
 

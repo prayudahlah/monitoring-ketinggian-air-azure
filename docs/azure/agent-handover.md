@@ -107,12 +107,12 @@ Jangan lakukan ini tanpa izin manusia:
 - Menjalankan ADF pipeline.
 - Menjalankan Synapse notebook atau Synapse pipeline.
 - Submit Azure ML job.
-- Mengaktifkan trigger ADF.
+- Mengaktifkan trigger ADF atau schedule Azure ML.
 - Menjalankan backfill.
 - Menjalankan CD atau update Container Apps.
 - Menghapus resource atau role assignment.
 
-Trigger `tr_daily_1300_wib` dan `tr_weekly_tuesday_1400_wib` harus tetap `Stopped`, kecuali pada jendela demo 7 sampai 11 Desember 2026. Pada jendela tersebut `scripts/deploy_synapse.py` men-start kedua trigger, yaitu `tr_daily_1300_wib` (harian 13.00 WIB) dan `tr_weekly_tuesday_1400_wib` (Selasa 14.00 WIB, hanya aktif sampai 11 Desember). Deploy harus selesai sebelum Selasa 8 Desember 2026 pukul 14.00 WIB agar eksekusi retrain tercatat sebelum demo 9 Desember. Jadwal Selasa 14.00 WIB dipilih karena ingestion harian berjalan 13.00 WIB pada hari yang sama, sehingga ingestion selesai lebih dulu, dan jendela 7 sampai 11 Desember 2026 memuat Selasa 8 Desember. Setelah 11 Desember, kedua trigger tidak akan terbakar lagi karena endTime.
+Trigger `tr_daily_1300_wib` harus tetap `Stopped`, dan schedule Azure ML `weekly_retrain_tuesday_1400_wib` harus tetap disabled, kecuali pada jendela demo 7 sampai 11 Desember 2026. Pada jendela tersebut `scripts/deploy_synapse.py` men-start trigger `tr_daily_1300_wib` (harian 13.00 WIB) dan `scripts/deploy_ml_schedule.py` membuat schedule retrain Selasa 14.00 WIB. Schedule hanya aktif sampai 11 Desember lewat `end_time`. Deploy harus selesai sebelum Selasa 8 Desember 2026 pukul 14.00 WIB agar eksekusi retrain tercatat sebelum demo 9 Desember; jika terlewat, picu sekali dengan `az ml schedule trigger`. Jadwal Selasa 14.00 WIB dipilih karena ingestion harian berjalan 13.00 WIB pada hari yang sama, sehingga ingestion selesai lebih dulu, dan jendela 7 sampai 11 Desember 2026 memuat Selasa 8 Desember. Setelah 11 Desember, trigger dan schedule tidak akan membuat run baru.
 
 ## 7. Verifikasi read-only
 
@@ -121,7 +121,7 @@ Perintah aman:
 ```bash
 az resource list -g rg-hidrologi-v0 -o table
 az synapse trigger show --workspace-name syn-hidrologi-v0 --name tr_daily_1300_wib --query "properties.runtimeState" -o tsv
-az synapse trigger show --workspace-name syn-hidrologi-v0 --name tr_weekly_tuesday_1400_wib --query "properties.runtimeState" -o tsv
+az ml schedule show --name weekly_retrain_tuesday_1400_wib --resource-group rg-hidrologi-v0 --workspace-name mlw-hidrologi-v0 --query "{enabled:is_enabled,trigger:trigger}" -o json
 az synapse notebook list --workspace-name syn-hidrologi-v0 --query "[].name" -o table
 az synapse pipeline show --workspace-name syn-hidrologi-v0 --name pl_daily_hidrologi_syn --query "activities[].{name:name,type:type,notebook:notebook.referenceName}" -o table
 az ml job list -g rg-hidrologi-v0 -w mlw-hidrologi-v0 --query "length(@)" -o tsv

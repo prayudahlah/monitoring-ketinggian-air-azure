@@ -19,11 +19,14 @@ NOTEBOOKS = [
     "03_gold",
     "04_predict",
     "05_publish_serving",
-    "06_retrain",
 ]
-PIPELINES = ["pl_daily_hidrologi_syn", "pl_weekly_retrain"]
-TRIGGERS = ["tr_daily_1300_wib", "tr_weekly_tuesday_1400_wib"]
-LEGACY_TRIGGERS = ["tr_daily_0600_wib", "tr_weekly_monday_0700_wib"]
+PIPELINES = ["pl_daily_hidrologi_syn"]
+TRIGGERS = ["tr_daily_1300_wib"]
+LEGACY_TRIGGERS = [
+    "tr_daily_0600_wib",
+    "tr_weekly_monday_0700_wib",
+    "tr_weekly_tuesday_1400_wib",
+]
 
 
 def run(*args: str) -> str:

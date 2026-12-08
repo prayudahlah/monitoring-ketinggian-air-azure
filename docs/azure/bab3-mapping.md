@@ -23,7 +23,7 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 | A.2 Komponen dan Fungsi | Tabel resource di `docs/azure/v0.md` | Buka `v0.md` dan resource group | Nama dan fungsi cocok | `deployed` |
 | A.3 Alur Kerja Sistem | `docs/azure/system-flow.md`, Synapse | Baca flow dan pipeline | Input, proses, output jelas | `defined` |
 | B.1 Struktur flow dan task | Synapse `pl_daily_hidrologi_syn` | Synapse Studio > Integrate | Synapse punya 5 activity notebook | `deployed` |
-| B.2 Penjadwalan | Trigger `tr_daily_1300_wib` (harian 13.00 WIB) dan `tr_weekly_tuesday_1400_wib` (Selasa 14.00 WIB) | Synapse Studio > Integrate > Triggers | Status `Started`, 7-11 Desember | `deployed` |
+| B.2 Penjadwalan | Trigger `tr_daily_1300_wib` (harian 13.00 WIB) dan schedule Azure ML `weekly_retrain_tuesday_1400_wib` (Selasa 14.00 WIB) | Synapse Studio > Integrate > Triggers; ML Studio > Schedules | Status `Started`/`Enabled`, 7-11 Desember | `deployed` |
 | B.3 Penanganan kegagalan | Retry, timeout, monitoring run | Synapse Studio, Azure Monitor | Retry dan monitoring ada | `deployed` |
 | C.1 Sumber Data | USGS 3 stasiun, Open-Meteo | Buka `01_ingest` | Endpoint dan parameter benar | `defined` |
 | C.2 Perolehan Data | Bronze JSON per `ingest_date` | Storage container `bronze` | 379 file, 15 hari | `deployed` |
@@ -52,8 +52,8 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 ### Orkestrasi
 
 - Synapse Studio > Integrate > `pl_daily_hidrologi_syn`.
-- Synapse Studio > Integrate > Triggers > `tr_daily_1300_wib` dan
-  `tr_weekly_tuesday_1400_wib`.
+- Synapse Studio > Integrate > Triggers > `tr_daily_1300_wib`.
+- Azure ML Studio > Schedules > `weekly_retrain_tuesday_1400_wib`.
 - Azure Monitor > Alerts (opsional, log alert Synapse).
 
 ### Data
@@ -98,7 +98,7 @@ dijalankan. `defined` berarti kode atau definisi ada, tetapi belum dieksekusi.
 
 - Smoke run 2026-11-24 membuktikan alur data, training, dan prediksi berjalan.
   Rincian dan kendala ada di `docs/azure/system-flow.md`.
-- Trigger Synapse `Started` pada 7-11 Desember 2026.
+- Trigger Synapse dan schedule Azure ML aktif pada 7-11 Desember 2026.
 - API dan dashboard masih placeholder.
 - Smoke test tidak boleh dipakai sebagai hasil penelitian.
 - Jika dokumen berbeda dengan Azure, verifikasi ke resource dan kode.

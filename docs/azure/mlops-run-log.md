@@ -72,7 +72,7 @@ API menampilkan versi dan stage per horizon.
   tanggal. Uji DQ dengan window pendek harus memakai jalur yang aman atau
   predicate yang lebih sempit.
 - Atomicity rename pada mount ADLS belum terbukti.
-- Trigger Synapse `Started` untuk 7-11 Desember 2026.
+- Trigger Synapse dan schedule Azure ML aktif untuk 7-11 Desember 2026.
 - Metrik dashboard adalah selection metrics, bukan final test.
 
 ## Final test v1
