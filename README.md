@@ -67,7 +67,7 @@ the Synapse trigger and the weekly retrain schedule lives in Azure ML.
 - Serving blobs: `gold/serving/serving_state.json` and
   `gold/serving/model_metrics.json`.
 - Trigger `tr_daily_1300_wib` runs daily at 13:00 Jakarta, and the Azure ML
-  schedule `weekly_retrain_tuesday_1400_wib` retrains every Tuesday at 17:00
+  schedule `weekly_retrain_tuesday_1400_wib` retrains every Tuesday at 17:10
   Jakarta, 7-11 December 2026.
 - Container Apps API and dashboard run with `minReplicas: 0`.
 - Infrastructure is managed manually in Azure; there is no Bicep in this
