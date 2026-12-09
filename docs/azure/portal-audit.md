@@ -251,7 +251,7 @@ Storage account `sthidrogkiq7v7oc3lns`, filesystem `gold`.
 
 - Trigger: recurrence mingguan, Selasa 17.10 `SE Asia Standard Time`
 - Job: pipeline `hydrology-lightgbm-weekly-retrain`
-- Aktif hanya 7-11 Desember 2026; setelah itu `is_enabled` tetap ada tetapi
+- Aktif hanya 7-16 Desember 2026; setelah itu `is_enabled` tetap ada tetapi
   `end_time` sudah lewat sehingga tidak ada job baru.
 
 ### MLflow

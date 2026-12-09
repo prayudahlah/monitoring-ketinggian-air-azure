@@ -17,7 +17,7 @@ def test_retrain_schedule_runs_tuesday_1710_wib() -> None:
     assert trigger["schedule"]["minutes"] == [10]
     assert trigger["start_time"] == "2026-12-07T17:10:00"
     assert trigger["time_zone"] == "SE Asia Standard Time"
-    assert trigger["end_time"] == "2026-12-11T23:59:59"
+    assert trigger["end_time"] == "2026-12-16T23:59:59"
     assert schedule["create_job"] == "./pipeline_retrain.yml"
 
 
