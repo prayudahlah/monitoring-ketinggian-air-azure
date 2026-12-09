@@ -13,7 +13,7 @@ trigger:
     minutes: [10]
   # Anchor on Monday so Azure ML does not skip the first Tuesday occurrence.
   start_time: "2026-12-07T17:10:00"
-  end_time: "2026-12-11T23:59:59"
+  end_time: "2026-12-16T23:59:59"
   time_zone: "SE Asia Standard Time"
 
 create_job: ./pipeline_retrain.yml

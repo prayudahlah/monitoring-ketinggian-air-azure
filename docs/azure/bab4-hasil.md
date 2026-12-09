@@ -289,7 +289,7 @@ atau sekitar $1,91 per jam untuk pool 3 node Small. Synapse menyumbang sekitar
 79 persen biaya.
 
 Kontrol biaya: Spark auto-pause 15 menit, Container Apps min replica 0, trigger
-Synapse dan schedule Azure ML berhenti otomatis 11 Desember, compute ML min 0.
+Synapse dan schedule Azure ML berhenti otomatis 16 Desember, compute ML min 0.
 
 Keterbatasan monitoring: budget API bisa tertinggal dari Cost Management
 ($4,26 versus $10,09 pada periode yang sama), belum ada notifikasi forecast,
